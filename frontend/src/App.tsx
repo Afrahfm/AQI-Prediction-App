@@ -1,0 +1,94 @@
+import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { ThemeProvider, CssBaseline, Box, useMediaQuery } from '@mui/material';
+
+// Theme
+import { theme } from './theme/theme';
+
+// Context & Auth
+import { AuthProvider } from './context/AuthContext';
+import { ProtectedRoute } from './components/common/ProtectedRoute';
+
+// Pages
+import Home from './pages/Home';
+import Map from './pages/Map';
+import RoutePlanner from './pages/RoutePlanner';
+import HealthDashboard from './pages/HealthDashboard';
+import Alerts from './pages/Alerts';
+import Profile from './pages/Profile';
+import Login from './pages/Login';
+import Register from './pages/Register';
+
+// Layout Components
+import Header from './components/common/Header';
+import Sidebar from './components/common/Sidebar';
+import BottomNav from './components/common/BottomNav';
+
+// Layout Wrapper for Dashboard Pages
+function DashboardLayout() {
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw', overflow: 'hidden' }}>
+      <Header />
+      <Box sx={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+        {/* Sidebar for desktop/tablet */}
+        {!isMobile && (
+          <Box sx={{ width: 240, flexShrink: 0, borderRight: '1px solid #dce1e8' }}>
+            <Sidebar />
+          </Box>
+        )}
+        
+        <Box component="main" sx={{ flexGrow: 1, overflowY: 'auto', p: { xs: 2, md: 3 }, pb: { xs: 8, sm: 3 } }}>
+          <Box sx={{ maxWidth: 1280, margin: '0 auto' }}>
+            <Outlet />
+          </Box>
+        </Box>
+      </Box>
+      
+      {/* BottomNav for mobile */}
+      {isMobile && <BottomNav />}
+    </Box>
+  );
+}
+
+import { LanguageProvider } from './context/LanguageContext';
+
+function App() {
+  return (
+    <AuthProvider>
+      <LanguageProvider>
+        <ThemeProvider theme={theme}>
+          <CssBaseline />
+          <Router>
+            <Routes>
+              {/* Public Routes */}
+              <Route path="/login" element={<Login />} />
+              <Route path="/register" element={<Register />} />
+              
+              {/* Protected Dashboard Routes */}
+              <Route 
+                element={
+                  <ProtectedRoute>
+                    <DashboardLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route path="/dashboard" element={<Home />} />
+                <Route path="/map" element={<Map />} />
+                <Route path="/routes" element={<RoutePlanner />} />
+                <Route path="/health" element={<HealthDashboard />} />
+                <Route path="/alerts" element={<Alerts />} />
+                <Route path="/profile" element={<Profile />} />
+              </Route>
+              
+              {/* Default Route */}
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+            </Routes>
+          </Router>
+        </ThemeProvider>
+      </LanguageProvider>
+    </AuthProvider>
+  );
+}
+
+export default App;

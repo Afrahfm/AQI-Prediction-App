@@ -1,0 +1,34 @@
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from .core.database import engine
+from .models import user_models
+from .api.endpoints import auth, aqi, routes, users, alerts, translation
+
+# Create DB tables
+user_models.Base.metadata.create_all(bind=engine)
+
+app = FastAPI(
+    title="AQI Prediction System API",
+    description="Backend API for the AI-Based Environmental Pollution Forecasting System",
+    version="1.0.0"
+)
+
+# Enable CORS for frontend integration
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
+app.include_router(users.router, prefix="/api/users", tags=["Users"])
+app.include_router(aqi.router, prefix="/api/aqi", tags=["AQI"])
+app.include_router(routes.router, prefix="/api/routes", tags=["Routes"])
+app.include_router(alerts.router, prefix="/api/alerts", tags=["Alerts"])
+app.include_router(translation.router, prefix="/api/translate", tags=["Translation"])
+
+@app.get("/")
+def read_root():
+    return {"message": "Welcome to the AQI Forecasting System API"}
