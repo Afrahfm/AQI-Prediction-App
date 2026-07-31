@@ -8,7 +8,7 @@ class SarvamAIService:
         self.api_key = settings.SARVAM_API_KEY
         self.api_url = settings.SARVAM_API_URL
         self.headers = {
-            'Authorization': f'Bearer {self.api_key}',
+            'api-subscription-key': self.api_key,
             'Content-Type': 'application/json'
         }
         self.mock_service = SarvamAIMockService()
@@ -105,5 +105,6 @@ class SarvamAIService:
             )
             response.raise_for_status()
             return response.json().get('translated_text', text)
-        except Exception:
+        except Exception as e:
+            print(f"Sarvam translation failed for '{text}': {e}")
             return self.mock_service.translate_text(text, target_lang)

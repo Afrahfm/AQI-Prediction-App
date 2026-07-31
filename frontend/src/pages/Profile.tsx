@@ -18,6 +18,22 @@ export default function Profile() {
     healthSensitivity: 'medium', ageGroup: 'adult', conditions: [] as string[]
   });
 
+  const tAsthma = useTranslation("Asthma");
+  const tAllergies = useTranslation("Allergies");
+  const tHeartDisease = useTranslation("Heart Disease");
+  const tRespiratory = useTranslation("Respiratory");
+  const tSensitiveToPollution = useTranslation("Sensitive to Pollution");
+  const tLungCondition = useTranslation("Lung Condition");
+
+  const conditionTranslations: Record<string, string> = {
+    'Asthma': tAsthma,
+    'Allergies': tAllergies,
+    'Heart Disease': tHeartDisease,
+    'Respiratory': tRespiratory,
+    'Sensitive to Pollution': tSensitiveToPollution,
+    'Lung Condition': tLungCondition
+  };
+
   const tUserProfile = useTranslation("👤 User Profile & Settings");
   const tName = useTranslation("Name");
   const tEmail = useTranslation("Email");
@@ -60,6 +76,13 @@ export default function Profile() {
   const tEmailAlerts = useTranslation("Email Alerts");
   const tSmsAlerts = useTranslation("SMS Alerts");
   const tSavePrefs = useTranslation("Save Preferences");
+
+  // Mock data translations
+  const tAvgExposureVal = useTranslation("78 μg/m³ PM2.5");
+  const tMostPollutedVal = useTranslation("Andheri - Dadar (AQI: 120)");
+  const tLeastPollutedVal = useTranslation("Juhu - Bandra (AQI: 55)");
+  const tHomeAndheri = useTranslation("Home: Andheri East");
+  const tWorkBkc = useTranslation("Work: BKC, Mumbai");
 
   const tAppPrefs = useTranslation("🎨 App Preferences");
   const tTheme = useTranslation("Theme");
@@ -133,9 +156,9 @@ export default function Profile() {
             <Divider sx={{ mb: 2 }} />
             <List dense>
               <ListItem disablePadding><ListItemText primary={tTotalTrips} secondary="45" /></ListItem>
-              <ListItem disablePadding><ListItemText primary={tAvgExposure} secondary="78 μg/m³ PM2.5" /></ListItem>
-              <ListItem disablePadding><ListItemText primary={tMostPolluted} secondary="Andheri - Dadar (AQI: 120)" /></ListItem>
-              <ListItem disablePadding><ListItemText primary={tLeastPolluted} secondary="Juhu - Bandra (AQI: 55)" /></ListItem>
+              <ListItem disablePadding><ListItemText primary={tAvgExposure} secondary={tAvgExposureVal} /></ListItem>
+              <ListItem disablePadding><ListItemText primary={tMostPolluted} secondary={tMostPollutedVal} /></ListItem>
+              <ListItem disablePadding><ListItemText primary={tLeastPolluted} secondary={tLeastPollutedVal} /></ListItem>
               <ListItem disablePadding><ListItemText primary={tAlertsAck} secondary="28 / 25" /></ListItem>
             </List>
             <Button variant="text" fullWidth sx={{ mt: 1 }}>{tViewReport}</Button>
@@ -168,7 +191,7 @@ export default function Profile() {
                 <FormControlLabel 
                   key={cond}
                   control={<Checkbox size="small" checked={healthInfo.conditions.includes(cond)} onChange={() => handleConditionToggle(cond)} />} 
-                  label={cond} 
+                  label={conditionTranslations[cond] || cond} 
                 />
               ))}
             </FormGroup>
@@ -196,11 +219,11 @@ export default function Profile() {
             <List>
               <ListItem secondaryAction={<IconButton edge="end"><Delete /></IconButton>}>
                 <ListItemIcon><Star sx={{ color: '#f1c40f' }} /></ListItemIcon>
-                <ListItemText primary="Home: Andheri East" secondary="AQI: 45 🟢" />
+                <ListItemText primary={tHomeAndheri} secondary="AQI: 45 🟢" />
               </ListItem>
               <ListItem secondaryAction={<IconButton edge="end"><Delete /></IconButton>}>
                 <ListItemIcon><Star sx={{ color: '#f1c40f' }} /></ListItemIcon>
-                <ListItemText primary="Work: BKC, Mumbai" secondary="AQI: 85 🟡" />
+                <ListItemText primary={tWorkBkc} secondary="AQI: 85 🟡" />
               </ListItem>
             </List>
             <Button variant="outlined" fullWidth startIcon={<LocationOn />}>{tAddLocation}</Button>
@@ -217,26 +240,6 @@ export default function Profile() {
             <Button variant="contained" fullWidth sx={{ mt: 2 }}>{tSavePrefs}</Button>
           </Paper>
 
-          <Paper sx={{ p: 3 }}>
-            <Typography variant="h6" color="primary" gutterBottom>{tAppPrefs}</Typography>
-            <Divider sx={{ mb: 2 }} />
-            <FormControl fullWidth margin="dense" size="small">
-              <InputLabel>{tTheme}</InputLabel>
-              <Select defaultValue="light" label={tTheme}>
-                <MenuItem value="light">{tLight}</MenuItem>
-                <MenuItem value="dark">{tDark}</MenuItem>
-                <MenuItem value="system">{tSystem}</MenuItem>
-              </Select>
-            </FormControl>
-            <FormControl fullWidth margin="dense" size="small" sx={{ mt: 2 }}>
-              <InputLabel>{tLanguage}</InputLabel>
-              <Select defaultValue="en" label={tLanguage}>
-                <MenuItem value="en">🇮🇳 English</MenuItem>
-                <MenuItem value="hi">🇮🇳 Hindi</MenuItem>
-              </Select>
-            </FormControl>
-            <Button variant="contained" fullWidth sx={{ mt: 2 }}>{tSavePrefs}</Button>
-          </Paper>
         </Grid>
       </Grid>
     </Box>

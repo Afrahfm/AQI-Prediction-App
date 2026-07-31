@@ -1,4 +1,4 @@
-import { createContext, useState, useCallback, useEffect } from 'react';
+import { createContext, useState, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import api from '../services/api';
 
@@ -34,7 +34,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   });
   
   const [cache, setCache] = useState<Record<string, string>>(() => {
-    const saved = localStorage.getItem('translation_cache');
+    const saved = localStorage.getItem('translation_cache_v3');
     if (saved) {
       try { return JSON.parse(saved); } catch (e) { return {}; }
     }
@@ -46,11 +46,31 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     localStorage.setItem('language', language);
   }, [language]);
 
+  const activeRequests = useRef(0);
+  const lastRequestTime = useRef(0);
+  const MAX_CONCURRENT = 1;
+  const MIN_DELAY_MS = 250;
+
   const translate = useCallback(async (text: string) => {
     if (!text || language === 'en-IN') return text;
     
     const cacheKey = `${language}:${text}`;
     if (cache[cacheKey]) return cache[cacheKey];
+
+    // Simple queue using Promises to respect rate limits
+    while (activeRequests.current >= MAX_CONCURRENT) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    
+    activeRequests.current += 1;
+
+    // Ensure we don't hit the API too fast (rate limiting)
+    const now = Date.now();
+    const timeSinceLast = now - lastRequestTime.current;
+    if (timeSinceLast < MIN_DELAY_MS) {
+      await new Promise(resolve => setTimeout(resolve, MIN_DELAY_MS - timeSinceLast));
+    }
+    lastRequestTime.current = Date.now();
 
     try {
       const url = `http://localhost:8000/api/translate`;
@@ -69,7 +89,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
       
       setCache(prev => {
         const newCache = { ...prev, [cacheKey]: translated };
-        localStorage.setItem('translation_cache', JSON.stringify(newCache));
+        localStorage.setItem('translation_cache_v3', JSON.stringify(newCache));
         return newCache;
       });
       
@@ -77,6 +97,8 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
     } catch (error) {
       console.error('Translation error:', error);
       return text; // Silently fallback to original text instead of annoying alerts
+    } finally {
+      activeRequests.current -= 1;
     }
   }, [language, cache]);
 

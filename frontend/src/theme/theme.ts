@@ -1,36 +1,30 @@
 import { createTheme } from '@mui/material/styles';
+import type { PaletteMode } from '@mui/material/styles';
 
-export const theme = createTheme({
+export const getTheme = (mode: PaletteMode) => createTheme({
   palette: {
+    mode,
     primary: {
-      main: '#1a5276', // CPCB Dark Blue
-      light: '#2e86c1',
-      dark: '#0e2f44',
+      main: mode === 'light' ? '#1a5276' : '#2e86c1',
+      light: mode === 'light' ? '#2e86c1' : '#5dade2',
+      dark: mode === 'light' ? '#0e2f44' : '#1a5276',
     },
     secondary: {
-      main: '#e67e22', // CPCB Orange
+      main: mode === 'light' ? '#e67e22' : '#f39c12',
       light: '#f39c12',
       dark: '#d35400',
     },
-    success: {
-      main: '#27ae60', // Good AQI
-    },
-    warning: {
-      main: '#f1c40f', // Moderate AQI
-    },
-    error: {
-      main: '#e74c3c', // Poor/Severe AQI
-    },
-    info: {
-      main: '#8e44ad', // Very Poor (purple)
-    },
+    success: { main: '#27ae60' },
+    warning: { main: '#f1c40f' },
+    error: { main: '#e74c3c' },
+    info: { main: '#8e44ad' },
     background: {
-      default: '#f4f6f9',
-      paper: '#ffffff',
+      default: mode === 'light' ? '#f4f6f9' : '#121212',
+      paper: mode === 'light' ? '#ffffff' : '#1e1e1e',
     },
     text: {
-      primary: '#2c3e50',
-      secondary: '#7f8c8d',
+      primary: mode === 'light' ? '#2c3e50' : '#ffffff',
+      secondary: mode === 'light' ? '#7f8c8d' : '#aaaaaa',
     }
   },
   typography: {
@@ -49,12 +43,12 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 8,
-          boxShadow: '0 4px 6px rgba(0,0,0,0.05)',
-          border: '1px solid #dce1e8',
+          boxShadow: mode === 'light' ? '0 4px 6px rgba(0,0,0,0.05)' : '0 4px 6px rgba(0,0,0,0.4)',
+          border: mode === 'light' ? '1px solid #dce1e8' : '1px solid #333',
           transition: 'transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out',
           '&:hover': {
             transform: 'translateY(-2px)',
-            boxShadow: '0 8px 12px rgba(0,0,0,0.1)',
+            boxShadow: mode === 'light' ? '0 8px 12px rgba(0,0,0,0.1)' : '0 8px 12px rgba(0,0,0,0.6)',
           },
         },
       },
@@ -76,6 +70,8 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
+          backgroundColor: mode === 'light' ? '#ffffff' : '#1e1e1e',
+          color: mode === 'light' ? '#2c3e50' : '#ffffff'
         }
       }
     }

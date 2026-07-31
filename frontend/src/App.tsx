@@ -1,8 +1,8 @@
 import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
-import { ThemeProvider, CssBaseline, Box, useMediaQuery } from '@mui/material';
+import { CssBaseline, Box, useMediaQuery } from '@mui/material';
 
 // Theme
-import { theme } from './theme/theme';
+import { CustomThemeProvider } from './theme/ThemeContext';
 
 // Context & Auth
 import { AuthProvider } from './context/AuthContext';
@@ -25,7 +25,7 @@ import BottomNav from './components/common/BottomNav';
 
 // Layout Wrapper for Dashboard Pages
 function DashboardLayout() {
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const isMobile = useMediaQuery('(max-width:600px)'); // Use generic media query temporarily if needed, though CustomThemeProvider provides theme
   
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw', overflow: 'hidden' }}>
@@ -33,7 +33,7 @@ function DashboardLayout() {
       <Box sx={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         {/* Sidebar for desktop/tablet */}
         {!isMobile && (
-          <Box sx={{ width: 240, flexShrink: 0, borderRight: '1px solid #dce1e8' }}>
+          <Box sx={{ width: 240, flexShrink: 0, borderRight: 1, borderColor: 'divider' }}>
             <Sidebar />
           </Box>
         )}
@@ -57,7 +57,7 @@ function App() {
   return (
     <AuthProvider>
       <LanguageProvider>
-        <ThemeProvider theme={theme}>
+        <CustomThemeProvider>
           <CssBaseline />
           <Router>
             <Routes>
@@ -85,7 +85,7 @@ function App() {
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
             </Routes>
           </Router>
-        </ThemeProvider>
+        </CustomThemeProvider>
       </LanguageProvider>
     </AuthProvider>
   );
