@@ -1,6 +1,6 @@
-import { Box, Typography, Grid, Paper, Card, CardContent, Divider, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, List, ListItem, ListItemIcon, ListItemText, CircularProgress } from '@mui/material';
+import { Box, Typography, Grid, Card, CardContent, CircularProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { DirectionsRun, Favorite, HealthAndSafety, MedicalServices } from '@mui/icons-material';
+import { DirectionsRun, HealthAndSafety, MedicalServices, Favorite } from '@mui/icons-material';
 import { useState, useEffect } from 'react';
 import api from '../services/api';
 
@@ -42,9 +42,13 @@ export default function HealthDashboard() {
   const tTip3 = useTranslation("Keep asthma inhaler handy due to moderate AQI.");
   const tTip4 = useTranslation("Use air purifier if indoors between 12 PM - 4 PM.");
   const tAlertsToday = useTranslation("3 alerts today");
-  const tBelowAvg = useTranslation("Below average (↓ 12%) | 2 high-risk days");
+
   const tAboveAvg = useTranslation("PM2.5 is currently 12% above your historical average.");
   const tCategory = useTranslation(data?.current?.category || 'Unknown');
+  const tInsights = useTranslation("Personalized environmental health insights and exposure tracking");
+  const tPrimaryRec = useTranslation("PRIMARY RECOMMENDATION");
+  const tWearMask = useTranslation("Wear N95 Mask Outdoors");
+  const tDueToElevated = useTranslation("Due to elevated PM2.5 levels, it is highly recommended to wear a mask and avoid strenuous outdoor activities today.");
 
   useEffect(() => {
     const fetchAQI = async () => {
@@ -76,28 +80,78 @@ export default function HealthDashboard() {
   })) || [];
 
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <Typography variant="h4" color="primary" sx={{ fontWeight: 700, mb: 3 }}>
-        🏥 {tHealthImpact}
+    <Box sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, maxWidth: 1400, mx: 'auto' }}>
+      <Typography variant="h3" color="primary" sx={{ fontWeight: 800, mb: 1, letterSpacing: '-0.025em' }}>
+        {tHealthImpact}
+      </Typography>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 4, fontWeight: 500 }}>
+        {tInsights}
       </Typography>
 
-      {/* Section A: Exposure Summary */}
+      {/* Section A: Exposure Summary KPI Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} sm={6}>
-          <Card sx={{ borderTop: '4px solid #ff7e00' }}>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>{tTodaysExposure}</Typography>
-              <Typography variant="h3" sx={{ fontWeight: 700, color: '#ff7e00' }}>{data?.current?.pm25 || '--'} μg/m³ <Typography variant="caption" sx={{ color: '#000' }}>PM2.5</Typography></Typography>
-              <Typography variant="body2" sx={{ mt: 1 }}>🟡 {tCategory} | {tAlertsToday}</Typography>
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+          <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ height: 4, width: '100%', bgcolor: '#f59e0b' }} />
+            <CardContent sx={{ p: 3, flex: 1 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+                <Typography color="text.secondary" variant="subtitle2" sx={{ letterSpacing: '0.05em' }}>
+                  {tTodaysExposure}
+                </Typography>
+                <Box sx={{ p: 0.5, borderRadius: 1.5, bgcolor: '#f59e0b15', color: '#f59e0b' }}>
+                  <HealthAndSafety fontSize="small" />
+                </Box>
+              </Box>
+              <Typography variant="h2" sx={{ fontWeight: 800, mb: 1, color: 'text.primary' }}>
+                {data?.current?.pm25 || '--'} <Typography component="span" variant="h6" color="text.secondary">μg/m³</Typography>
+              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box sx={{ px: 1, py: 0.25, borderRadius: 1, bgcolor: '#fef3c7', color: '#d97706', fontSize: '0.75rem', fontWeight: 700 }}>
+                  {tCategory}
+                </Box>
+                <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 500 }}>{tAlertsToday}</Typography>
+              </Box>
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} sm={6}>
-          <Card sx={{ borderTop: '4px solid #27ae60' }}>
-            <CardContent>
-              <Typography color="textSecondary" gutterBottom>{tWeeksExposure}</Typography>
-              <Typography variant="h3" sx={{ fontWeight: 700, color: '#27ae60' }}>{data?.current?.pm10 || '--'} μg/m³ <Typography variant="caption" sx={{ color: '#000' }}>PM10</Typography></Typography>
-              <Typography variant="body2" sx={{ mt: 1 }}>🟢 {tBelowAvg}</Typography>
+        
+        <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+          <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ height: 4, width: '100%', bgcolor: '#10b981' }} />
+            <CardContent sx={{ p: 3, flex: 1 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 2 }}>
+                <Typography color="text.secondary" variant="subtitle2" sx={{ letterSpacing: '0.05em' }}>
+                  {tWeeksExposure}
+                </Typography>
+                <Box sx={{ p: 0.5, borderRadius: 1.5, bgcolor: '#10b98115', color: '#10b981' }}>
+                  <DirectionsRun fontSize="small" />
+                </Box>
+              </Box>
+              <Typography variant="h2" sx={{ fontWeight: 800, mb: 1, color: 'text.primary' }}>
+                {data?.current?.pm10 || '--'} <Typography component="span" variant="h6" color="text.secondary">μg/m³</Typography>
+              </Typography>
+              <Typography variant="caption" color="success.main" sx={{ fontWeight: 600, display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                <span style={{ fontSize: '1rem' }}>↓</span> 12% below average
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        
+        <Grid size={{ xs: 12, sm: 12, md: 4 }}>
+          <Card sx={{ height: '100%', bgcolor: 'primary.main', color: 'primary.contrastText', display: 'flex', flexDirection: 'column' }}>
+            <CardContent sx={{ p: 3, flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', mb: 2 }}>
+                <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: 'rgba(255,255,255,0.1)' }}>
+                  <MedicalServices />
+                </Box>
+                <Box>
+                  <Typography variant="subtitle2" sx={{ opacity: 0.8, letterSpacing: '0.05em' }}>{tPrimaryRec}</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 700 }}>{tWearMask}</Typography>
+                </Box>
+              </Box>
+              <Typography variant="body2" sx={{ opacity: 0.9, lineHeight: 1.6 }}>
+                {tDueToElevated}
+              </Typography>
             </CardContent>
           </Card>
         </Grid>
@@ -105,102 +159,130 @@ export default function HealthDashboard() {
 
       {/* Section B & F: Charts */}
       <Grid container spacing={3} sx={{ mb: 4 }}>
-        <Grid item xs={12} md={8}>
-          <Paper sx={{ p: 2, height: 350 }}>
-            <Typography variant="h6" color="primary" gutterBottom>📈 {tPersonalExposure}</Typography>
-            <Divider sx={{ mb: 2 }} />
-            <ResponsiveContainer width="100%" height="85%">
-              <BarChart data={weeklyExposure}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="day" />
-                <YAxis />
-                <Tooltip cursor={{ fill: '#f4f6f9' }} />
-                <Bar dataKey="pm25" fill="#2e86c1" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </Paper>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <Card sx={{ height: 420 }}>
+            <CardContent sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 3 }}>{tPersonalExposure}</Typography>
+              <Box sx={{ flex: 1, minHeight: 0 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={weeklyExposure} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                    <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} dy={10} />
+                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#64748b' }} />
+                    <Tooltip cursor={{ fill: 'rgba(0,0,0,0.04)' }} contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }} />
+                    <Bar dataKey="pm25" fill="#3b82f6" radius={[4, 4, 0, 0]} maxBarSize={40} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </Box>
+            </CardContent>
+          </Card>
         </Grid>
         
-        <Grid item xs={12} md={4}>
-          <Paper sx={{ p: 2, height: 350 }}>
-            <Typography variant="h6" color="primary" gutterBottom>📊 {tPollutantBreakdown}</Typography>
-            <Divider sx={{ mb: 1 }} />
-            <ResponsiveContainer width="100%" height="70%">
-              <PieChart>
-                <Pie data={pollutantBreakdown} innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value">
-                  {pollutantBreakdown.map((_entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-            <Typography variant="caption" display="block" align="center" color="textSecondary">
-              {tAboveAvg}
-            </Typography>
-          </Paper>
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Card sx={{ height: 420 }}>
+            <CardContent sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 3 }}>{tPollutantBreakdown}</Typography>
+              <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 0 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={pollutantBreakdown} innerRadius={70} outerRadius={90} paddingAngle={2} dataKey="value" stroke="none">
+                      {pollutantBreakdown.map((_entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </Box>
+              <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2, mt: 2 }}>
+                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 500, lineHeight: 1.5, display: 'block', textAlign: 'center' }}>
+                  {tAboveAvg}
+                </Typography>
+              </Box>
+            </CardContent>
+          </Card>
         </Grid>
       </Grid>
 
       {/* Section C: Risk Matrix */}
-      <Typography variant="h6" color="primary" gutterBottom sx={{ mt: 4 }}>🏥 {tRiskMatrix}</Typography>
-      <TableContainer component={Paper} sx={{ mb: 4 }}>
-        <Table size="small">
-          <TableHead sx={{ bgcolor: '#f4f6f9' }}>
+      <Typography variant="h5" sx={{ fontWeight: 800, mb: 3 }}>{tRiskMatrix}</Typography>
+      <TableContainer component={Card} sx={{ mb: 4, overflow: 'hidden' }}>
+        <Table>
+          <TableHead sx={{ bgcolor: 'background.default' }}>
             <TableRow>
-              <TableCell>{tRiskLevel}</TableCell>
-              <TableCell>{tSensitive}</TableCell>
-              <TableCell>{tChildren}</TableCell>
-              <TableCell>{tElderly}</TableCell>
-              <TableCell>{tSports}</TableCell>
+              <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>{tRiskLevel}</TableCell>
+              <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>{tSensitive}</TableCell>
+              <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>{tChildren}</TableCell>
+              <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>{tElderly}</TableCell>
+              <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>{tSports}</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            <TableRow><TableCell>🟢 {tGood}</TableCell><TableCell>{tSafe}</TableCell><TableCell>{tSafe}</TableCell><TableCell>{tSafe}</TableCell><TableCell>{tSafe}</TableCell></TableRow>
-            <TableRow><TableCell>🟡 {tModerate}</TableCell><TableCell sx={{ color: 'warning.main' }}>{tCaution}</TableCell><TableCell>{tSafe}</TableCell><TableCell sx={{ color: 'warning.main' }}>{tCaution}</TableCell><TableCell>{tSafe}</TableCell></TableRow>
-            <TableRow><TableCell>🟠 {tPoor}</TableCell><TableCell sx={{ color: 'error.main' }}>{tAvoid}</TableCell><TableCell sx={{ color: 'warning.main' }}>{tCaution}</TableCell><TableCell sx={{ color: 'error.main' }}>{tAvoid}</TableCell><TableCell sx={{ color: 'error.main' }}>{tAvoid}</TableCell></TableRow>
-            <TableRow><TableCell>🔴 {tSevere}</TableCell><TableCell sx={{ color: 'error.main' }}>{tStayIndoors}</TableCell><TableCell sx={{ color: 'error.main' }}>{tStayIndoors}</TableCell><TableCell sx={{ color: 'error.main' }}>{tStayIndoors}</TableCell><TableCell sx={{ color: 'error.main' }}>{tAvoid}</TableCell></TableRow>
+            {[
+              { level: `🟢 ${tGood}`, cells: [tSafe, tSafe, tSafe, tSafe], color: 'success' },
+              { level: `🟡 ${tModerate}`, cells: [tCaution, tSafe, tCaution, tSafe], color: 'warning' },
+              { level: `🟠 ${tPoor}`, cells: [tAvoid, tCaution, tAvoid, tAvoid], color: 'error' },
+              { level: `🔴 ${tSevere}`, cells: [tStayIndoors, tStayIndoors, tStayIndoors, tAvoid], color: 'error' }
+            ].map((row, idx) => (
+              <TableRow key={idx} sx={{ '&:hover': { bgcolor: 'rgba(0,0,0,0.02)' }, transition: 'background-color 0.2s' }}>
+                <TableCell sx={{ fontWeight: 600 }}>{row.level}</TableCell>
+                {row.cells.map((cell, cidx) => (
+                  <TableCell key={cidx} sx={{ 
+                    color: cell === tSafe ? 'success.main' : cell === tCaution ? 'warning.main' : 'error.main',
+                    fontWeight: 600
+                  }}>
+                    {cell}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
           </TableBody>
         </Table>
       </TableContainer>
 
       {/* Section D & E: Recommendations & Tips */}
       <Grid container spacing={3}>
-        <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 2, height: '100%' }}>
-            <Typography variant="h6" color="primary" gutterBottom>📋 {tDailyRecs}</Typography>
-            <Divider sx={{ mb: 1 }} />
-            <List dense>
-              <ListItem><ListItemText primary={`6:00 AM - 8:00 AM (🟢 ${tGood})`} secondary={tWalkJog} /></ListItem>
-              <ListItem><ListItemText primary={`8:00 AM - 12:00 PM (🟡 ${tModerate})`} secondary={tLimitSports} /></ListItem>
-              <ListItem><ListItemText primary={`12:00 PM - 4:00 PM (🟠 ${tPoor})`} secondary={tAvoidOutdoor} /></ListItem>
-              <ListItem><ListItemText primary={`4:00 PM - 6:00 PM (🟡 ${tModerate})`} secondary={tShortWalks} /></ListItem>
-            </List>
-          </Paper>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card sx={{ height: '100%' }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>{tDailyRecs}</Typography>
+              <List sx={{ p: 0 }}>
+                {[
+                  { time: `6:00 AM - 8:00 AM`, level: `🟢 ${tGood}`, rec: tWalkJog },
+                  { time: `8:00 AM - 12:00 PM`, level: `🟡 ${tModerate}`, rec: tLimitSports },
+                  { time: `12:00 PM - 4:00 PM`, level: `🟠 ${tPoor}`, rec: tAvoidOutdoor },
+                  { time: `4:00 PM - 6:00 PM`, level: `🟡 ${tModerate}`, rec: tShortWalks }
+                ].map((item, idx) => (
+                  <ListItem key={idx} sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                    <ListItemText 
+                      primary={<Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.5 }}><Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{item.time}</Typography><Typography variant="caption" sx={{ fontWeight: 700 }}>{item.level}</Typography></Box>} 
+                      secondary={<Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 500 }}>{item.rec}</Typography>} 
+                    />
+                  </ListItem>
+                ))}
+              </List>
+            </CardContent>
+          </Card>
         </Grid>
-        <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 2, height: '100%' }}>
-            <Typography variant="h6" color="primary" gutterBottom>💊 {tTipsAlerts}</Typography>
-            <Divider sx={{ mb: 1 }} />
-            <List>
-              <ListItem>
-                <ListItemIcon><HealthAndSafety color="primary" /></ListItemIcon>
-                <ListItemText primary={tTip1} />
-              </ListItem>
-              <ListItem>
-                <ListItemIcon><DirectionsRun color="warning" /></ListItemIcon>
-                <ListItemText primary={tTip2} />
-              </ListItem>
-              <ListItem>
-                <ListItemIcon><MedicalServices color="error" /></ListItemIcon>
-                <ListItemText primary={tTip3} />
-              </ListItem>
-              <ListItem>
-                <ListItemIcon><Favorite color="success" /></ListItemIcon>
-                <ListItemText primary={tTip4} />
-              </ListItem>
-            </List>
-          </Paper>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card sx={{ height: '100%' }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 2 }}>{tTipsAlerts}</Typography>
+              <List sx={{ p: 0 }}>
+                {[
+                  { icon: <HealthAndSafety color="primary" />, text: tTip1 },
+                  { icon: <DirectionsRun color="warning" />, text: tTip2 },
+                  { icon: <MedicalServices color="error" />, text: tTip3 },
+                  { icon: <Favorite color="success" />, text: tTip4 }
+                ].map((tip, idx) => (
+                  <ListItem key={idx} sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                    <ListItemIcon sx={{ minWidth: 40 }}>{tip.icon}</ListItemIcon>
+                    <ListItemText primary={<Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>{tip.text}</Typography>} />
+                  </ListItem>
+                ))}
+              </List>
+            </CardContent>
+          </Card>
         </Grid>
       </Grid>
     </Box>

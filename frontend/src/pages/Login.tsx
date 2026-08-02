@@ -3,6 +3,7 @@ import { Box, Typography, TextField, Button, Paper, Checkbox, FormControlLabel, 
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { LanguageContext, LANGUAGES } from '../context/LanguageContext';
+import { useTranslation } from '../hooks/useTranslation';
 import { Visibility, VisibilityOff, Google, Facebook, Apple } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 
@@ -16,10 +17,25 @@ export default function Login() {
   const { language, setLanguage } = useContext(LanguageContext);
   const navigate = useNavigate();
 
+  const tEnvPlatform = useTranslation("Environmental Intelligence Platform");
+  const tWelcome = useTranslation("Welcome Back");
+  const tEmail = useTranslation("Email Address");
+  const tPassword = useTranslation("Password");
+  const tRemember = useTranslation("Remember Me");
+  const tForgot = useTranslation("Forgot Password?");
+  const tSignIn = useTranslation("Sign In");
+  const tSigningIn = useTranslation("Signing In...");
+  const tDemoCreds = useTranslation("Demo credentials note: any email/password works");
+  const tOrContinue = useTranslation("or continue with");
+  const tDontHave = useTranslation("Don't have an account?");
+  const tSignUp = useTranslation("Sign Up");
+  const tErrorFill = useTranslation("Please fill in all fields");
+  const tErrorInvalid = useTranslation("Invalid email or password");
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
-      setError('Please fill in all fields');
+      setError(tErrorFill);
       return;
     }
     
@@ -28,7 +44,7 @@ export default function Login() {
       await login(email, password);
       navigate('/');
     } catch (err) {
-      setError('Invalid email or password');
+      setError(tErrorInvalid);
     } finally {
       setIsLoading(false);
     }
@@ -64,10 +80,10 @@ export default function Login() {
             <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring' }}>
               <Typography variant="h4" color="primary" sx={{ fontWeight: 800, mb: 1 }}>🌍 AirQualityAI</Typography>
             </motion.div>
-            <Typography variant="body2" color="textSecondary">Environmental Intelligence Platform</Typography>
+            <Typography variant="body2" color="textSecondary">{tEnvPlatform}</Typography>
           </Box>
 
-          <Typography variant="h6" sx={{ mb: 3, fontWeight: 600 }}>Welcome Back</Typography>
+          <Typography variant="h6" sx={{ mb: 3, fontWeight: 600 }}>{tWelcome}</Typography>
           
           {error && (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
@@ -80,7 +96,7 @@ export default function Login() {
           <form onSubmit={handleSubmit}>
             <TextField
               fullWidth
-              label="Email Address"
+              label={tEmail}
               variant="outlined"
               margin="normal"
               value={email}
@@ -88,7 +104,7 @@ export default function Login() {
             />
             <TextField
               fullWidth
-              label="Password"
+              label={tPassword}
               type={showPassword ? 'text' : 'password'}
               variant="outlined"
               margin="normal"
@@ -108,21 +124,21 @@ export default function Login() {
             />
             
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mt: 1, mb: 2 }}>
-              <FormControlLabel control={<Checkbox size="small" />} label={<Typography variant="body2">Remember Me</Typography>} />
-              <Typography variant="body2" color="primary" sx={{ cursor: 'pointer', fontWeight: 500, '&:hover': { textDecoration: 'underline' } }}>Forgot Password?</Typography>
+              <FormControlLabel control={<Checkbox size="small" />} label={<Typography variant="body2">{tRemember}</Typography>} />
+              <Typography variant="body2" color="primary" sx={{ cursor: 'pointer', fontWeight: 500, '&:hover': { textDecoration: 'underline' } }}>{tForgot}</Typography>
             </Box>
 
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
               <Button type="submit" fullWidth variant="contained" color="primary" size="large" sx={{ py: 1.5, mb: 1, borderRadius: 2, fontWeight: 600 }} disabled={isLoading}>
-                {isLoading ? 'Signing In...' : 'Sign In'}
+                {isLoading ? tSigningIn : tSignIn}
               </Button>
             </motion.div>
 
-            <Typography align="center" variant="caption" display="block" color="textSecondary" sx={{ mb: 3, mt: 1 }}>
-              Demo credentials note: any email/password works
+            <Typography align="center" variant="caption" color="textSecondary" sx={{ display: 'block', mb: 3, mt: 1 }}>
+              {tDemoCreds}
             </Typography>
 
-            <Divider sx={{ mb: 3 }}><Typography variant="body2" color="textSecondary">or continue with</Typography></Divider>
+            <Divider sx={{ mb: 3 }}><Typography variant="body2" color="textSecondary">{tOrContinue}</Typography></Divider>
 
             <Box sx={{ display: 'flex', gap: 2, mb: 4 }}>
               <motion.div whileHover={{ y: -2 }} style={{ width: '100%' }}>
@@ -137,7 +153,7 @@ export default function Login() {
             </Box>
 
             <Typography align="center" variant="body2">
-              Don't have an account? <Link to="/register" style={{ color: '#2e86c1', textDecoration: 'none', fontWeight: 600 }}>Sign Up</Link>
+              {tDontHave} <Link to="/register" style={{ color: '#2e86c1', textDecoration: 'none', fontWeight: 600 }}>{tSignUp}</Link>
             </Typography>
           </form>
         </Paper>

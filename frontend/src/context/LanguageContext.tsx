@@ -1,19 +1,13 @@
 import { createContext, useState, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import api from '../services/api';
+
 
 export const LANGUAGES = [
-  { code: 'en-IN', name: 'English' },
-  { code: 'hi-IN', name: 'Hindi' },
-  { code: 'bn-IN', name: 'Bengali' },
-  { code: 'mr-IN', name: 'Marathi' },
-  { code: 'te-IN', name: 'Telugu' },
-  { code: 'ta-IN', name: 'Tamil' },
-  { code: 'gu-IN', name: 'Gujarati' },
-  { code: 'ur-IN', name: 'Urdu' },
-  { code: 'kn-IN', name: 'Kannada' },
-  { code: 'or-IN', name: 'Odia' },
-  { code: 'ml-IN', name: 'Malayalam' },
+  { code: 'en-IN', name: '🇬🇧 English' },
+  { code: 'ta-IN', name: '🇮🇳 தமிழ்' },
+  { code: 'te-IN', name: '🇮🇳 తెలుగు' },
+  { code: 'ml-IN', name: '🇮🇳 മലയാളം' },
+  { code: 'hi-IN', name: '🇮🇳 हिन्दी' },
 ];
 
 interface LanguageContextType {
@@ -28,15 +22,35 @@ export const LanguageContext = createContext<LanguageContextType>({
   translate: async (text) => text,
 });
 
+import { Snackbar, Alert } from '@mui/material';
+
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [language, setLanguage] = useState(() => {
     return localStorage.getItem('language') || 'en-IN';
   });
+  const [errorMsg, setErrorMsg] = useState('');
   
   const [cache, setCache] = useState<Record<string, string>>(() => {
-    const saved = localStorage.getItem('translation_cache_v3');
+    const saved = localStorage.getItem('translation_cache_v4');
     if (saved) {
-      try { return JSON.parse(saved); } catch (e) { return {}; }
+      try { 
+        const parsed = JSON.parse(saved);
+        // Clean up any poisoned cache entries (placeholders or English fallbacks)
+        const cleaned: Record<string, string> = {};
+        for (const [key, value] of Object.entries(parsed)) {
+          const originalText = key.substring(6); // e.g. "ml-IN:Logout" -> "Logout"
+          const langCode = key.substring(0, 5);
+          
+          if (typeof value === 'string' && value.match(/^\[.*?\]\s/)) {
+            // skip poisoned cache with placeholders
+          } else if (langCode !== 'en-IN' && value === originalText) {
+            // skip English fallbacks cached incorrectly
+          } else {
+            cleaned[key] = value as string;
+          }
+        }
+        return cleaned;
+      } catch (e) { return {}; }
     }
     return {};
   });
@@ -48,8 +62,8 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
   const activeRequests = useRef(0);
   const lastRequestTime = useRef(0);
-  const MAX_CONCURRENT = 1;
-  const MIN_DELAY_MS = 250;
+  const MAX_CONCURRENT = 50;
+  const MIN_DELAY_MS = 0;
 
   const translate = useCallback(async (text: string) => {
     if (!text || language === 'en-IN') return text;
@@ -87,16 +101,20 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
       const data = await response.json();
       const translated = data.translated_text;
       
-      setCache(prev => {
-        const newCache = { ...prev, [cacheKey]: translated };
-        localStorage.setItem('translation_cache_v3', JSON.stringify(newCache));
-        return newCache;
-      });
+      // Only cache if it actually translated, or if the target is English
+      if (language === 'en-IN' || translated !== text) {
+        setCache(prev => {
+          const newCache = { ...prev, [cacheKey]: translated };
+          localStorage.setItem('translation_cache_v4', JSON.stringify(newCache));
+          return newCache;
+        });
+      }
       
       return translated;
     } catch (error) {
       console.error('Translation error:', error);
-      return text; // Silently fallback to original text instead of annoying alerts
+      setErrorMsg('Translation service unavailable. Falling back to English.');
+      return text; // Silently fallback to original text
     } finally {
       activeRequests.current -= 1;
     }
@@ -105,6 +123,16 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   return (
     <LanguageContext.Provider value={{ language, setLanguage, translate }}>
       {children}
+      <Snackbar 
+        open={!!errorMsg} 
+        autoHideDuration={4000} 
+        onClose={() => setErrorMsg('')}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert severity="warning" onClose={() => setErrorMsg('')} sx={{ width: '100%' }}>
+          {errorMsg}
+        </Alert>
+      </Snackbar>
     </LanguageContext.Provider>
   );
 };

@@ -85,21 +85,6 @@ class SarvamAIMockService:
         }
 
     def translate_text(self, text, target_lang):
-        """Mock translation"""
-        if target_lang == 'en-IN' or not target_lang:
-            return text
-            
-        mock_prefixes = {
-            'hi-IN': '[Hindi] ',
-            'bn-IN': '[Bengali] ',
-            'mr-IN': '[Marathi] ',
-            'te-IN': '[Telugu] ',
-            'ta-IN': '[Tamil] ',
-            'gu-IN': '[Gujarati] ',
-            'ur-IN': '[Urdu] ',
-            'kn-IN': '[Kannada] ',
-            'or-IN': '[Odia] ',
-            'ml-IN': '[Malayalam] '
-        }
-        prefix = mock_prefixes.get(target_lang, f'[{target_lang}] ')
-        return f"{prefix}{text}"
+        """Mock translation - fallback to English without placeholders"""
+        # Simply return the original text when Sarvam API is unavailable
+        return text

@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Paper, Grid, Card, CardContent, Divider, Switch, FormControlLabel, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Button, Slider, Chip } from '@mui/material';
+import { Box, Typography, Grid, Card, CardContent, Switch, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Button, Slider, Chip } from '@mui/material';
 import { Warning, Traffic, CloudQueue, DirectionsCar } from '@mui/icons-material';
 
 import { useTranslation } from '../hooks/useTranslation';
@@ -49,6 +49,26 @@ export default function Alerts() {
   const tSevereAQIAlert = useTranslation("⚠️ Severe AQI Alert - Andheri Area");
   const tTrafficCongestion = useTranslation("🟡 Traffic Congestion - WEH");
   const tWeatherAlert = useTranslation("ℹ️ Weather Alert - Thunderstorm expected");
+  
+  const tManageNotif = useTranslation("Manage your notifications, route warnings, and health alerts");
+  const tExpPM25 = useTranslation("Expected PM2.5 Exposure: ");
+  const tHighPollution = useTranslation("High pollution detected on your planned route. Please wear a mask or consider rescheduling.");
+  const tModPollution = useTranslation("Moderate pollution on route. Safe for most individuals.");
+  const tGreenRouteText = useTranslation("Green Route");
+  const tSelectedRouteText = useTranslation("Selected Route");
+  const tExpWarning = useTranslation("Exposure Warning");
+  
+  const tCurrentAQIText = useTranslation("Current AQI:");
+  const tPoorText = useTranslation("(Poor)");
+  const tTimeDuration1 = useTranslation("Time: 2:30 PM | Duration: 4 hours");
+  const tAffectedGroups = useTranslation("Affected: Sensitive groups, elderly, children");
+  
+  const tPM25Inc = useTranslation("PM2.5 levels increased by 40%");
+  const tTimeRange1 = useTranslation("Time: 3:00 PM - 6:00 PM");
+  
+  const tMayAffectAQI = useTranslation("May affect AQI levels in next 2 hours");
+  const tTime5PM = useTranslation("Time: 5:00 PM");
+  const tModerateTag = useTranslation("Moderate");
 
   useEffect(() => {
     const data = localStorage.getItem('recentRoute');
@@ -58,190 +78,211 @@ export default function Alerts() {
   }, []);
 
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <Typography variant="h4" color="primary" sx={{ fontWeight: 700, mb: 3 }}>
+    <Box sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, maxWidth: 1400, mx: 'auto' }}>
+      <Typography variant="h3" color="primary" sx={{ fontWeight: 800, mb: 1, letterSpacing: '-0.025em' }}>
         {tTitle}
+      </Typography>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 4, fontWeight: 500 }}>
+        {tManageNotif}
       </Typography>
 
       {/* Section A: Active Alerts */}
-      <Typography variant="h6" color="primary" gutterBottom>{tActiveAlerts} ({recentRoute ? '4' : '3'})</Typography>
-      <Grid container spacing={2} sx={{ mb: 4 }}>
+      <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tActiveAlerts} ({recentRoute ? '4' : '3'})</Typography>
+      <Grid container spacing={3} sx={{ mb: 6 }}>
         
         {recentRoute && (
-          <Grid item xs={12} md={6}>
-            <Card sx={{ borderLeft: recentRoute.baseAqi > 100 ? '4px solid #e74c3c' : '4px solid #f39c12', bgcolor: recentRoute.baseAqi > 100 ? '#fdf2f1' : '#fffde7' }}>
-              <CardContent>
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+          <Grid size={{ xs: 12, md: 6 }}>
+            <Card sx={{ height: '100%', bgcolor: recentRoute.baseAqi > 100 ? 'error.50' : 'warning.50', border: '1px solid', borderColor: recentRoute.baseAqi > 100 ? 'error.100' : 'warning.100' }}>
+              <CardContent sx={{ p: 3 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
                   <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                    <DirectionsCar sx={{ color: recentRoute.baseAqi > 100 ? '#e74c3c' : '#f39c12', mr: 1 }} />
-                    <Typography variant="subtitle1" sx={{ color: recentRoute.baseAqi > 100 ? '#e74c3c' : '#f39c12', fontWeight: 'bold' }}>
+                    <Box sx={{ p: 1, borderRadius: 2, bgcolor: recentRoute.baseAqi > 100 ? 'error.100' : 'warning.100', color: recentRoute.baseAqi > 100 ? 'error.main' : 'warning.main', mr: 1.5, display: 'flex' }}>
+                      <DirectionsCar fontSize="small" />
+                    </Box>
+                    <Typography variant="subtitle2" sx={{ color: recentRoute.baseAqi > 100 ? 'error.700' : 'warning.800', fontWeight: 800 }}>
                       {tRecentRouteAlert}
                     </Typography>
                   </Box>
-                  <Chip label={`AQI: ${recentRoute.baseAqi}`} size="small" color={recentRoute.baseAqi > 100 ? 'error' : 'warning'} />
+                  <Chip label={`AQI: ${recentRoute.baseAqi}`} size="small" sx={{ bgcolor: recentRoute.baseAqi > 100 ? 'error.main' : 'warning.main', color: recentRoute.baseAqi > 100 ? 'white' : 'black', fontWeight: 700 }} />
                 </Box>
-                <Typography variant="body1" sx={{ fontWeight: 600 }}>🚗 {recentRoute.type === 'green' ? 'Green Route' : 'Selected Route'} Exposure Warning</Typography>
-                <Typography variant="body2">Expected PM2.5 Exposure: {Math.floor(recentRoute.baseAqi / 5)} μg/m³</Typography>
-                <Typography variant="body2" sx={{ mb: 2 }}>{recentRoute.baseAqi > 100 ? 'High pollution detected on your planned route. Please wear a mask or consider rescheduling.' : 'Moderate pollution on route. Safe for most individuals.'}</Typography>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  <Button size="small" variant="contained" color={recentRoute.baseAqi > 100 ? "error" : "warning"}>{tViewRoute}</Button>
-                  <Button size="small" variant="outlined">{tDismiss}</Button>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, color: 'text.primary' }}>🚗 {recentRoute.type === 'green' ? tGreenRouteText : tSelectedRouteText} {tExpWarning}</Typography>
+                <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.secondary', mb: 1 }}>{tExpPM25}{Math.floor(recentRoute.baseAqi / 5)} μg/m³</Typography>
+                <Typography variant="body2" sx={{ mb: 3, color: 'text.secondary', lineHeight: 1.6 }}>{recentRoute.baseAqi > 100 ? tHighPollution : tModPollution}</Typography>
+                <Box sx={{ display: 'flex', gap: 1.5 }}>
+                  <Button size="small" variant="contained" color={recentRoute.baseAqi > 100 ? "error" : "warning"} sx={{ px: 3 }}>{tViewRoute}</Button>
+                  <Button size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tDismiss}</Button>
                 </Box>
               </CardContent>
             </Card>
           </Grid>
         )}
 
-        <Grid item xs={12} md={recentRoute ? 6 : 4}>
-          <Card sx={{ borderLeft: '4px solid #e74c3c', bgcolor: '#fdf2f1', height: '100%' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                <Warning color="error" sx={{ mr: 1 }} />
-                <Typography variant="subtitle1" color="error" sx={{ fontWeight: 'bold' }}>{tHighPriority}</Typography>
+        <Grid size={{ xs: 12, md: recentRoute ? 6 : 4 }}>
+          <Card sx={{ height: '100%', bgcolor: 'error.50', border: '1px solid', borderColor: 'error.100' }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'error.100', color: 'error.main', mr: 1.5, display: 'flex' }}>
+                  <Warning fontSize="small" />
+                </Box>
+                <Typography variant="subtitle2" color="error.700" sx={{ fontWeight: 800 }}>{tHighPriority}</Typography>
               </Box>
-              <Typography variant="body1" sx={{ fontWeight: 600 }}>{tSevereAQIAlert}</Typography>
-              <Typography variant="body2">Current AQI: 185 (Poor)</Typography>
-              <Typography variant="body2">Time: 2:30 PM | Duration: 4 hours</Typography>
-              <Typography variant="body2" sx={{ mb: 2 }}>Affected: Sensitive groups, elderly, children</Typography>
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                <Button size="small" variant="contained" color="error">{tStayHome}</Button>
-                <Button size="small" variant="outlined">{tViewArea}</Button>
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, color: 'text.primary' }}>{tSevereAQIAlert}</Typography>
+              <Box sx={{ mb: 2, color: 'text.secondary' }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>{tCurrentAQIText} <span style={{ color: '#d32f2f' }}>185 {tPoorText}</span></Typography>
+                <Typography variant="body2" sx={{ mb: 0.5 }}>{tTimeDuration1}</Typography>
+                <Typography variant="body2">{tAffectedGroups}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', gap: 1.5, mt: 'auto' }}>
+                <Button size="small" variant="contained" color="error" sx={{ px: 3 }}>{tStayHome}</Button>
+                <Button size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tViewArea}</Button>
               </Box>
             </CardContent>
           </Card>
         </Grid>
         
-        <Grid item xs={12} md={recentRoute ? 6 : 4}>
-          <Card sx={{ borderLeft: '4px solid #f1c40f', bgcolor: '#fffde7', height: '100%' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                <Traffic color="warning" sx={{ mr: 1 }} />
-                <Typography variant="subtitle1" sx={{ color: '#f39c12', fontWeight: 'bold' }}>{tMediumPriority}</Typography>
+        <Grid size={{ xs: 12, md: recentRoute ? 6 : 4 }}>
+          <Card sx={{ height: '100%', bgcolor: 'warning.50', border: '1px solid', borderColor: 'warning.200' }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'warning.100', color: 'warning.800', mr: 1.5, display: 'flex' }}>
+                  <Traffic fontSize="small" />
+                </Box>
+                <Typography variant="subtitle2" sx={{ color: 'warning.900', fontWeight: 800 }}>{tMediumPriority}</Typography>
               </Box>
-              <Typography variant="body1" sx={{ fontWeight: 600 }}>{tTrafficCongestion}</Typography>
-              <Typography variant="body2">PM2.5 levels increased by 40% due to traffic jam</Typography>
-              <Typography variant="body2" sx={{ mb: 2 }}>Time: 3:00 PM - 6:00 PM</Typography>
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                <Button size="small" variant="contained" color="warning" sx={{ color: '#000' }}>{tAltRoute}</Button>
-                <Button size="small" variant="outlined">{tViewArea}</Button>
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, color: 'text.primary' }}>{tTrafficCongestion}</Typography>
+              <Box sx={{ mb: 2, color: 'text.secondary' }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>{tPM25Inc}</Typography>
+                <Typography variant="body2">{tTimeRange1}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', gap: 1.5, mt: 'auto' }}>
+                <Button size="small" variant="contained" color="warning" sx={{ px: 3, color: 'warning.contrastText' }}>{tAltRoute}</Button>
+                <Button size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tViewArea}</Button>
               </Box>
             </CardContent>
           </Card>
         </Grid>
 
-        <Grid item xs={12} md={recentRoute ? 6 : 4}>
-          <Card sx={{ borderLeft: '4px solid #27ae60', bgcolor: '#e8f5e9', height: '100%' }}>
-            <CardContent>
-              <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-                <CloudQueue color="success" sx={{ mr: 1 }} />
-                <Typography variant="subtitle1" color="success" sx={{ fontWeight: 'bold' }}>{tLowPriority}</Typography>
+        <Grid size={{ xs: 12, md: recentRoute ? 6 : 4 }}>
+          <Card sx={{ height: '100%', bgcolor: 'success.50', border: '1px solid', borderColor: 'success.100' }}>
+            <CardContent sx={{ p: 3 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
+                <Box sx={{ p: 1, borderRadius: 2, bgcolor: 'success.100', color: 'success.main', mr: 1.5, display: 'flex' }}>
+                  <CloudQueue fontSize="small" />
+                </Box>
+                <Typography variant="subtitle2" color="success.700" sx={{ fontWeight: 800 }}>{tLowPriority}</Typography>
               </Box>
-              <Typography variant="body1" sx={{ fontWeight: 600 }}>{tWeatherAlert}</Typography>
-              <Typography variant="body2">May affect AQI levels in next 2 hours</Typography>
-              <Typography variant="body2" sx={{ mb: 2 }}>Time: 5:00 PM</Typography>
-              <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                <Button size="small" variant="contained" color="success">{tForecast}</Button>
-                <Button size="small" variant="outlined">{tViewArea}</Button>
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, color: 'text.primary' }}>{tWeatherAlert}</Typography>
+              <Box sx={{ mb: 2, color: 'text.secondary' }}>
+                <Typography variant="body2" sx={{ fontWeight: 600, mb: 0.5 }}>{tMayAffectAQI}</Typography>
+                <Typography variant="body2">{tTime5PM}</Typography>
+              </Box>
+              <Box sx={{ display: 'flex', gap: 1.5, mt: 'auto' }}>
+                <Button size="small" variant="contained" color="success" sx={{ px: 3 }}>{tForecast}</Button>
+                <Button size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tViewArea}</Button>
               </Box>
             </CardContent>
           </Card>
         </Grid>
       </Grid>
 
-      {/* Section B: Preferences */}
+      {/* Section B & C: Preferences & History */}
       <Grid container spacing={4} sx={{ mb: 4 }}>
-        <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 3, height: '100%' }}>
-            <Typography variant="h6" color="primary" gutterBottom>{tNotifPrefs}</Typography>
-            <Divider sx={{ mb: 2 }} />
-            <TableContainer>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>{tType}</TableCell>
-                    <TableCell align="center">{tPush}</TableCell>
-                    <TableCell align="center">{tEmail}</TableCell>
-                    <TableCell align="center">{tSMS}</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  <TableRow>
-                    <TableCell>{tAQIThreshold}</TableCell>
-                    <TableCell align="center"><Switch defaultChecked size="small" /></TableCell>
-                    <TableCell align="center"><Switch defaultChecked size="small" /></TableCell>
-                    <TableCell align="center"><Switch defaultChecked size="small" /></TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>{tRouteAlerts}</TableCell>
-                    <TableCell align="center"><Switch defaultChecked size="small" /></TableCell>
-                    <TableCell align="center"><Switch size="small" /></TableCell>
-                    <TableCell align="center"><Switch size="small" /></TableCell>
-                  </TableRow>
-                  <TableRow>
-                    <TableCell>{tHealthTips}</TableCell>
-                    <TableCell align="center"><Switch defaultChecked size="small" /></TableCell>
-                    <TableCell align="center"><Switch size="small" /></TableCell>
-                    <TableCell align="center"><Switch size="small" /></TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-            </TableContainer>
-            
-            <Box sx={{ mt: 3 }}>
-              <Typography id="aqi-slider" gutterBottom>
-                {tAQIThresholdAlert}
-              </Typography>
-              <Slider defaultValue={100} min={0} max={500} step={10} aria-labelledby="aqi-slider" valueLabelDisplay="auto" />
-            </Box>
-            <Box sx={{ mt: 2 }}>
-              <Button variant="contained" color="primary" sx={{ mr: 2 }}>{tSavePrefs}</Button>
-              <Button variant="outlined">{tReset}</Button>
-            </Box>
-          </Paper>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card sx={{ height: '100%' }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tNotifPrefs}</Typography>
+              <TableContainer sx={{ mb: 4, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                <Table>
+                  <TableHead sx={{ bgcolor: 'background.default' }}>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>{tType}</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 700, color: 'text.secondary' }}>{tPush}</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 700, color: 'text.secondary' }}>{tEmail}</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 700, color: 'text.secondary' }}>{tSMS}</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    <TableRow sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
+                      <TableCell sx={{ fontWeight: 600 }}>{tAQIThreshold}</TableCell>
+                      <TableCell align="center"><Switch defaultChecked color="primary" /></TableCell>
+                      <TableCell align="center"><Switch defaultChecked color="primary" /></TableCell>
+                      <TableCell align="center"><Switch defaultChecked color="primary" /></TableCell>
+                    </TableRow>
+                    <TableRow sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
+                      <TableCell sx={{ fontWeight: 600 }}>{tRouteAlerts}</TableCell>
+                      <TableCell align="center"><Switch defaultChecked color="primary" /></TableCell>
+                      <TableCell align="center"><Switch color="primary" /></TableCell>
+                      <TableCell align="center"><Switch color="primary" /></TableCell>
+                    </TableRow>
+                    <TableRow sx={{ '&:last-child td, &:last-child th': { border: 0 } }}>
+                      <TableCell sx={{ fontWeight: 600 }}>{tHealthTips}</TableCell>
+                      <TableCell align="center"><Switch defaultChecked color="primary" /></TableCell>
+                      <TableCell align="center"><Switch color="primary" /></TableCell>
+                      <TableCell align="center"><Switch color="primary" /></TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </TableContainer>
+              
+              <Box sx={{ p: 3, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                <Typography component="div" id="aqi-slider" sx={{ fontWeight: 700, mb: 2, display: 'flex', justifyContent: 'space-between' }}>
+                  {tAQIThresholdAlert}
+                  <Chip label={tModerateTag} size="small" color="warning" sx={{ fontWeight: 700 }} />
+                </Typography>
+                <Box sx={{ px: 2 }}>
+                  <Slider defaultValue={100} min={0} max={500} step={10} aria-labelledby="aqi-slider" valueLabelDisplay="auto" />
+                </Box>
+                <Box sx={{ mt: 3, display: 'flex', gap: 2 }}>
+                  <Button variant="contained" color="primary" sx={{ flex: 1, py: 1.5, fontWeight: 700 }}>{tSavePrefs}</Button>
+                  <Button variant="outlined" color="inherit" sx={{ px: 3, fontWeight: 700 }}>{tReset}</Button>
+                </Box>
+              </Box>
+            </CardContent>
+          </Card>
         </Grid>
 
-        {/* Section C: History */}
-        <Grid item xs={12} md={6}>
-          <Paper sx={{ p: 3, height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <Typography variant="h6" color="primary" gutterBottom>{tAlertHistory}</Typography>
-            <Divider sx={{ mb: 2 }} />
-            <TableContainer sx={{ flexGrow: 1 }}>
-              <Table size="small">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>{tDateTime}</TableCell>
-                    <TableCell>{tType}</TableCell>
-                    <TableCell>{tSeverity}</TableCell>
-                    <TableCell>{tStatus}</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  <TableRow hover>
-                    <TableCell>2026-07-29 10:30 AM</TableCell>
-                    <TableCell>{tAQIHigh}</TableCell>
-                    <TableCell sx={{ color: 'error.main', fontWeight: 'bold' }}>{tHigh}</TableCell>
-                    <TableCell>{tAcknowledged}</TableCell>
-                  </TableRow>
-                  <TableRow hover>
-                    <TableCell>2026-07-28 6:00 PM</TableCell>
-                    <TableCell>{tRouteAlert}</TableCell>
-                    <TableCell sx={{ color: 'warning.main', fontWeight: 'bold' }}>{tMedium}</TableCell>
-                    <TableCell>{tRead}</TableCell>
-                  </TableRow>
-                  <TableRow hover>
-                    <TableCell>2026-07-28 8:00 AM</TableCell>
-                    <TableCell>{tHealthTip}</TableCell>
-                    <TableCell sx={{ color: 'success.main', fontWeight: 'bold' }}>{tLow}</TableCell>
-                    <TableCell>{tRead}</TableCell>
-                  </TableRow>
-                </TableBody>
-              </Table>
-            </TableContainer>
-            <Box sx={{ mt: 2, display: 'flex', justifyContent: 'flex-end' }}>
-              <Button size="small" sx={{ mr: 1 }}>{tLoadMore}</Button>
-              <Button size="small" variant="outlined">{tDownloadPdf}</Button>
-            </Box>
-          </Paper>
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <CardContent sx={{ p: 3, flex: 1, display: 'flex', flexDirection: 'column' }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tAlertHistory}</Typography>
+              <TableContainer sx={{ flexGrow: 1, borderRadius: 2, border: '1px solid', borderColor: 'divider', mb: 3 }}>
+                <Table>
+                  <TableHead sx={{ bgcolor: 'background.default' }}>
+                    <TableRow>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>{tDateTime}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>{tType}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>{tSeverity}</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>{tStatus}</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    <TableRow hover>
+                      <TableCell sx={{ color: 'text.secondary', fontWeight: 500 }}>2026-07-29 10:30 AM</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>{tAQIHigh}</TableCell>
+                      <TableCell><Chip label={tHigh} size="small" color="error" sx={{ fontWeight: 700, borderRadius: 1.5 }} /></TableCell>
+                      <TableCell sx={{ color: 'text.secondary', fontWeight: 500 }}>{tAcknowledged}</TableCell>
+                    </TableRow>
+                    <TableRow hover>
+                      <TableCell sx={{ color: 'text.secondary', fontWeight: 500 }}>2026-07-28 6:00 PM</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>{tRouteAlert}</TableCell>
+                      <TableCell><Chip label={tMedium} size="small" color="warning" sx={{ fontWeight: 700, borderRadius: 1.5 }} /></TableCell>
+                      <TableCell sx={{ color: 'text.secondary', fontWeight: 500 }}>{tRead}</TableCell>
+                    </TableRow>
+                    <TableRow hover>
+                      <TableCell sx={{ color: 'text.secondary', fontWeight: 500 }}>2026-07-28 8:00 AM</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>{tHealthTip}</TableCell>
+                      <TableCell><Chip label={tLow} size="small" color="success" sx={{ fontWeight: 700, borderRadius: 1.5 }} /></TableCell>
+                      <TableCell sx={{ color: 'text.secondary', fontWeight: 500 }}>{tRead}</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </TableContainer>
+              <Box sx={{ mt: 'auto', display: 'flex', gap: 2 }}>
+                <Button variant="outlined" color="inherit" sx={{ flex: 1, py: 1.5, fontWeight: 700 }}>{tLoadMore}</Button>
+                <Button variant="outlined" color="primary" sx={{ flex: 1, py: 1.5, fontWeight: 700 }}>{tDownloadPdf}</Button>
+              </Box>
+            </CardContent>
+          </Card>
         </Grid>
       </Grid>
     </Box>

@@ -3,6 +3,7 @@ import { Box, Typography, TextField, Button, Paper, Checkbox, FormControlLabel, 
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { LanguageContext, LANGUAGES } from '../context/LanguageContext';
+import { useTranslation } from '../hooks/useTranslation';
 import { motion } from 'framer-motion';
 
 export default function Register() {
@@ -23,6 +24,41 @@ export default function Register() {
     ageGroup: 'adult',
     conditions: [] as string[]
   });
+
+  const tSubtitle = useTranslation("Create your Environmental Intelligence account");
+  const tStep1 = useTranslation("Step 1: Personal Information");
+  const tFullName = useTranslation("Full Name");
+  const tEmail = useTranslation("Email Address");
+  const tPhone = useTranslation("Phone Number");
+  const tPrefLang = useTranslation("Preferred Language");
+  const tLocation = useTranslation("Location (City/Area)");
+  const tPassword = useTranslation("Password");
+  const tStep2 = useTranslation("Step 2: Health Profile");
+  const tHealthSens = useTranslation("Health Sensitivity Level");
+  const tLow = useTranslation("Low");
+  const tMedium = useTranslation("Medium");
+  const tHigh = useTranslation("High");
+  const tAgeGroup = useTranslation("Age Group");
+  const tChild = useTranslation("Child");
+  const tAdult = useTranslation("Adult");
+  const tElderly = useTranslation("Elderly");
+  const tPreExist = useTranslation("Pre-existing Conditions (Select all that apply):");
+  const tTerms = useTranslation("I agree to the Terms & Conditions");
+  const tCreating = useTranslation("Creating Account...");
+  const tSignUp = useTranslation("Sign Up");
+  const tAlready = useTranslation("Already have an account?");
+  const tSignIn = useTranslation("Sign In");
+
+  // Conditions
+  const conditionsList = [
+    useTranslation('Asthma'),
+    useTranslation('Allergies'),
+    useTranslation('Heart Disease'),
+    useTranslation('Respiratory'),
+    useTranslation('Sensitive to Pollution'),
+    useTranslation('Lung Condition')
+  ];
+  const conditionsRaw = ['Asthma', 'Allergies', 'Heart Disease', 'Respiratory', 'Sensitive to Pollution', 'Lung Condition'];
 
   // Sync form language with context if it changes from top selector
   useEffect(() => {
@@ -86,23 +122,23 @@ export default function Register() {
             <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring' }}>
               <Typography variant="h4" color="primary" sx={{ fontWeight: 800, mb: 1 }}>🌱 AirQualityAI</Typography>
             </motion.div>
-            <Typography variant="body2" color="textSecondary">Create your Environmental Intelligence account</Typography>
+            <Typography variant="body2" color="textSecondary">{tSubtitle}</Typography>
           </Box>
           
           <form onSubmit={handleSubmit}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>Step 1: Personal Information</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>{tStep1}</Typography>
             <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Full Name" variant="outlined" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField fullWidth label={tFullName} variant="outlined" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
               </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Email Address" type="email" variant="outlined" required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField fullWidth label={tEmail} type="email" variant="outlined" required value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
               </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Phone Number" variant="outlined" required value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField fullWidth label={tPhone} variant="outlined" required value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} />
               </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField select fullWidth label="Preferred Language" required value={formData.language} onChange={e => {
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField select fullWidth label={tPrefLang} required value={formData.language} onChange={e => {
                   setFormData({...formData, language: e.target.value});
                   setLanguage(e.target.value);
                 }}>
@@ -111,40 +147,40 @@ export default function Register() {
                   ))}
                 </TextField>
               </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Location (City/Area)" variant="outlined" required value={formData.location} onChange={e => setFormData({...formData, location: e.target.value})} />
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField fullWidth label={tLocation} variant="outlined" required value={formData.location} onChange={e => setFormData({...formData, location: e.target.value})} />
               </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField fullWidth label="Password" type="password" variant="outlined" required value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} />
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField fullWidth label={tPassword} type="password" variant="outlined" required value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} />
               </Grid>
             </Grid>
             
             <Divider sx={{ my: 3 }} />
             
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>Step 2: Health Profile</Typography>
+            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2 }}>{tStep2}</Typography>
             <Grid container spacing={3}>
-              <Grid item xs={12} sm={6}>
-                <TextField select fullWidth label="Health Sensitivity Level" required value={formData.healthSensitivity} onChange={e => setFormData({...formData, healthSensitivity: e.target.value})}>
-                  <MenuItem value="low">Low</MenuItem>
-                  <MenuItem value="medium">Medium</MenuItem>
-                  <MenuItem value="high">High</MenuItem>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField select fullWidth label={tHealthSens} required value={formData.healthSensitivity} onChange={e => setFormData({...formData, healthSensitivity: e.target.value})}>
+                  <MenuItem value="low">{tLow}</MenuItem>
+                  <MenuItem value="medium">{tMedium}</MenuItem>
+                  <MenuItem value="high">{tHigh}</MenuItem>
                 </TextField>
               </Grid>
-              <Grid item xs={12} sm={6}>
-                <TextField select fullWidth label="Age Group" required value={formData.ageGroup} onChange={e => setFormData({...formData, ageGroup: e.target.value})}>
-                  <MenuItem value="child">Child</MenuItem>
-                  <MenuItem value="adult">Adult</MenuItem>
-                  <MenuItem value="elderly">Elderly</MenuItem>
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField select fullWidth label={tAgeGroup} required value={formData.ageGroup} onChange={e => setFormData({...formData, ageGroup: e.target.value})}>
+                  <MenuItem value="child">{tChild}</MenuItem>
+                  <MenuItem value="adult">{tAdult}</MenuItem>
+                  <MenuItem value="elderly">{tElderly}</MenuItem>
                 </TextField>
               </Grid>
-              <Grid item xs={12}>
-                <Typography variant="body2" gutterBottom>Pre-existing Conditions (Select all that apply):</Typography>
+              <Grid size={{ xs: 12 }}>
+                <Typography variant="body2" gutterBottom>{tPreExist}</Typography>
                 <FormGroup row>
-                  {['Asthma', 'Allergies', 'Heart Disease', 'Respiratory', 'Sensitive to Pollution', 'Lung Condition'].map(cond => (
+                  {conditionsRaw.map((cond, index) => (
                     <FormControlLabel 
                       key={cond} 
                       control={<Checkbox checked={formData.conditions.includes(cond)} onChange={() => handleConditionChange(cond)} size="small" />} 
-                      label={<Typography variant="body2">{cond}</Typography>} 
+                      label={<Typography variant="body2">{conditionsList[index]}</Typography>} 
                       sx={{ width: { xs: '50%', sm: '33%' } }}
                     />
                   ))}
@@ -155,18 +191,18 @@ export default function Register() {
             <Box sx={{ mt: 3, mb: 2 }}>
               <FormControlLabel 
                 control={<Checkbox required size="small" />} 
-                label={<Typography variant="body2">I agree to the Terms & Conditions</Typography>} 
+                label={<Typography variant="body2">{tTerms}</Typography>} 
               />
             </Box>
 
             <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
               <Button type="submit" fullWidth variant="contained" color="primary" size="large" sx={{ py: 1.5, mb: 3, borderRadius: 2, fontWeight: 600 }} disabled={isLoading}>
-                {isLoading ? 'Creating Account...' : 'Sign Up'}
+                {isLoading ? tCreating : tSignUp}
               </Button>
             </motion.div>
 
             <Typography align="center" variant="body2">
-              Already have an account? <Link to="/login" style={{ color: '#2e86c1', textDecoration: 'none', fontWeight: 600 }}>Sign In</Link>
+              {tAlready} <Link to="/login" style={{ color: '#2e86c1', textDecoration: 'none', fontWeight: 600 }}>{tSignIn}</Link>
             </Typography>
           </form>
         </Paper>

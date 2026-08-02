@@ -1,0 +1,3 @@
+te-IN Health: ఆరోగ్యం
+te-IN Walk/Jog allowed: నడక/జాగింగ్ అనుమతించబడుతుంది
+ta-IN Walk/Jog allowed: நடக்க/ஓட அனுமதி

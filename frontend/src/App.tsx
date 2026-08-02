@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { CssBaseline, Box, useMediaQuery } from '@mui/material';
+import { useState } from 'react';
 
 // Theme
 import { CustomThemeProvider } from './theme/ThemeContext';
@@ -25,16 +26,17 @@ import BottomNav from './components/common/BottomNav';
 
 // Layout Wrapper for Dashboard Pages
 function DashboardLayout() {
-  const isMobile = useMediaQuery('(max-width:600px)'); // Use generic media query temporarily if needed, though CustomThemeProvider provides theme
+  const isMobile = useMediaQuery('(max-width:600px)'); 
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100vh', width: '100vw', overflow: 'hidden' }}>
       <Header />
-      <Box sx={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
+      <Box sx={{ display: 'flex', flex: 1, overflow: 'hidden', bgcolor: 'background.default' }}>
         {/* Sidebar for desktop/tablet */}
         {!isMobile && (
-          <Box sx={{ width: 240, flexShrink: 0, borderRight: 1, borderColor: 'divider' }}>
-            <Sidebar />
+          <Box sx={{ flexShrink: 0 }}>
+            <Sidebar isCollapsed={isSidebarCollapsed} setIsCollapsed={setIsSidebarCollapsed} />
           </Box>
         )}
         

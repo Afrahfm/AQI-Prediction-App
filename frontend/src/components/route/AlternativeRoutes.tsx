@@ -57,7 +57,7 @@ export default function AlternativeRoutes({ routes, healthProfile = 'normal' }: 
           const isSelected = selectedRouteId === (route.id || index.toString());
           const isGreen = route.type === 'green';
           return (
-            <Grid item xs={12} sm={4} key={route.id || index}>
+            <Grid size={{ xs: 12, sm: 4 }} key={route.id || index}>
               <Card 
                 sx={{
                   border: isSelected ? (isGreen ? '2px solid #27ae60' : '2px solid #2e86c1') : '1px solid #ddd',
@@ -120,7 +120,7 @@ export default function AlternativeRoutes({ routes, healthProfile = 'normal' }: 
       </Paper>
 
       <Grid container spacing={3}>
-        <Grid item xs={12} sm={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Paper sx={{ p: 2, bgcolor: isHighRisk ? '#fdecea' : '#fff3e0', borderLeft: isHighRisk ? '4px solid #e74c3c' : '4px solid #ff7e00' }}>
             <Typography variant="subtitle1" sx={{ color: isHighRisk ? '#c0392b' : '#e65100', fontWeight: 'bold' }}>
               ⚕️ {isHighRisk ? 'HIGH RISK FOR YOU' : 'MODERATE RISK'} (AQI: {baseAqi})
@@ -130,7 +130,7 @@ export default function AlternativeRoutes({ routes, healthProfile = 'normal' }: 
             <Typography variant="body2">{isHighRisk ? '• Warning: High pollution on route. Consider N95 mask or reschedule.' : '• Safe for most individuals'}</Typography>
           </Paper>
         </Grid>
-        <Grid item xs={12} sm={6}>
+        <Grid size={{ xs: 12, sm: 6 }}>
           <Paper sx={{ p: 2, borderLeft: selectedRouteData.duration > 25 ? '4px solid #e74c3c' : '4px solid #f1c40f' }}>
             <Typography variant="subtitle1" sx={{ color: selectedRouteData.duration > 25 ? '#c0392b' : '#f39c12', fontWeight: 'bold' }}>
               🚦 LIVE TRAFFIC & POLLUTION

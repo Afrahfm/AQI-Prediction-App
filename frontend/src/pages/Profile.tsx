@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Paper, Grid, Avatar, Button, Divider, List, ListItem, ListItemText, ListItemIcon, Switch, FormControlLabel, RadioGroup, Radio, Checkbox, FormGroup, Select, MenuItem, FormControl, InputLabel, TextField, IconButton } from '@mui/material';
+import { Box, Typography, Grid, Avatar, Button, Divider, List, ListItem, ListItemText, ListItemIcon, Switch, FormControlLabel, RadioGroup, Radio, Checkbox, FormGroup, TextField, IconButton, Card, CardContent } from '@mui/material';
 import { Star, Delete, Lock, LocationOn } from '@mui/icons-material';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from '../hooks/useTranslation';
@@ -83,13 +83,8 @@ export default function Profile() {
   const tLeastPollutedVal = useTranslation("Juhu - Bandra (AQI: 55)");
   const tHomeAndheri = useTranslation("Home: Andheri East");
   const tWorkBkc = useTranslation("Work: BKC, Mumbai");
+  const tManagePersonal = useTranslation("Manage your personal information, health preferences, and account settings");
 
-  const tAppPrefs = useTranslation("🎨 App Preferences");
-  const tTheme = useTranslation("Theme");
-  const tLight = useTranslation("☀️ Light");
-  const tDark = useTranslation("🌙 Dark");
-  const tSystem = useTranslation("🔄 System");
-  const tLanguage = useTranslation("Language");
 
   useEffect(() => {
     if (user) {
@@ -129,116 +124,146 @@ export default function Profile() {
   };
 
   return (
-    <Box sx={{ flexGrow: 1 }}>
-      <Typography variant="h4" color="primary" sx={{ fontWeight: 700, mb: 3 }}>
+    <Box sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, maxWidth: 1400, mx: 'auto' }}>
+      <Typography variant="h3" color="primary" sx={{ fontWeight: 800, mb: 1, letterSpacing: '-0.025em' }}>
         {tUserProfile}
       </Typography>
+      <Typography variant="body1" color="text.secondary" sx={{ mb: 4, fontWeight: 500 }}>
+        {tManagePersonal}
+      </Typography>
 
-      <Grid container spacing={3}>
+      <Grid container spacing={4}>
         {/* Left Column */}
-        <Grid item xs={12} md={4}>
-          <Paper sx={{ p: 3, mb: 3, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <Avatar sx={{ width: 100, height: 100, mb: 2, bgcolor: 'primary.main', fontSize: '2.5rem' }}>
-              {personalInfo.name.charAt(0)}
-            </Avatar>
-            <TextField fullWidth label={tName} size="small" margin="dense" value={personalInfo.name} onChange={e => setPersonalInfo({...personalInfo, name: e.target.value})} />
-            <TextField fullWidth label={tEmail} size="small" margin="dense" value={personalInfo.email} onChange={e => setPersonalInfo({...personalInfo, email: e.target.value})} />
-            <TextField fullWidth label={tPhone} size="small" margin="dense" value={personalInfo.phone} onChange={e => setPersonalInfo({...personalInfo, phone: e.target.value})} />
-            <TextField fullWidth label={tLocation} size="small" margin="dense" value={personalInfo.location} onChange={e => setPersonalInfo({...personalInfo, location: e.target.value})} sx={{ mb: 2 }} />
-            
-            <Button variant="contained" fullWidth onClick={savePersonalInfo} disabled={isSaving}>
-              {isSaving ? tSaving : tSaveChanges}
-            </Button>
-          </Paper>
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Card sx={{ mb: 4 }}>
+            <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <Avatar sx={{ width: 120, height: 120, mb: 3, bgcolor: 'primary.main', fontSize: '3rem', boxShadow: '0 8px 24px rgba(0,0,0,0.1)' }}>
+                {personalInfo.name.charAt(0) || 'U'}
+              </Avatar>
+              <TextField fullWidth label={tName} size="small" margin="normal" value={personalInfo.name} onChange={e => setPersonalInfo({...personalInfo, name: e.target.value})} sx={{ mb: 2 }} />
+              <TextField fullWidth label={tEmail} size="small" margin="normal" value={personalInfo.email} onChange={e => setPersonalInfo({...personalInfo, email: e.target.value})} sx={{ mb: 2 }} />
+              <TextField fullWidth label={tPhone} size="small" margin="normal" value={personalInfo.phone} onChange={e => setPersonalInfo({...personalInfo, phone: e.target.value})} sx={{ mb: 2 }} />
+              <TextField fullWidth label={tLocation} size="small" margin="normal" value={personalInfo.location} onChange={e => setPersonalInfo({...personalInfo, location: e.target.value})} sx={{ mb: 3 }} />
+              
+              <Button variant="contained" fullWidth onClick={savePersonalInfo} disabled={isSaving} sx={{ py: 1.5, fontWeight: 700 }}>
+                {isSaving ? tSaving : tSaveChanges}
+              </Button>
+            </CardContent>
+          </Card>
 
-          <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" color="primary" gutterBottom>{tPersonalStats}</Typography>
-            <Divider sx={{ mb: 2 }} />
-            <List dense>
-              <ListItem disablePadding><ListItemText primary={tTotalTrips} secondary="45" /></ListItem>
-              <ListItem disablePadding><ListItemText primary={tAvgExposure} secondary={tAvgExposureVal} /></ListItem>
-              <ListItem disablePadding><ListItemText primary={tMostPolluted} secondary={tMostPollutedVal} /></ListItem>
-              <ListItem disablePadding><ListItemText primary={tLeastPolluted} secondary={tLeastPollutedVal} /></ListItem>
-              <ListItem disablePadding><ListItemText primary={tAlertsAck} secondary="28 / 25" /></ListItem>
-            </List>
-            <Button variant="text" fullWidth sx={{ mt: 1 }}>{tViewReport}</Button>
-          </Paper>
+          <Card sx={{ mb: 4 }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tPersonalStats}</Typography>
+              <List sx={{ p: 0 }}>
+                <ListItem sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                  <ListItemText primary={<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{tTotalTrips}</Typography>} secondary={<Typography variant="h6" sx={{ fontWeight: 800, color: 'primary.main', mt: 0.5 }}>45</Typography>} disableTypography />
+                </ListItem>
+                <ListItem sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                  <ListItemText primary={<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{tAvgExposure}</Typography>} secondary={<Typography variant="body2" sx={{ fontWeight: 700, mt: 0.5 }}>{tAvgExposureVal}</Typography>} disableTypography />
+                </ListItem>
+                <ListItem sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                  <ListItemText primary={<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{tMostPolluted}</Typography>} secondary={<Typography variant="body2" sx={{ fontWeight: 700, mt: 0.5, color: 'error.main' }}>{tMostPollutedVal}</Typography>} disableTypography />
+                </ListItem>
+                <ListItem sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                  <ListItemText primary={<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{tLeastPolluted}</Typography>} secondary={<Typography variant="body2" sx={{ fontWeight: 700, mt: 0.5, color: 'success.main' }}>{tLeastPollutedVal}</Typography>} disableTypography />
+                </ListItem>
+                <ListItem sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                  <ListItemText primary={<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{tAlertsAck}</Typography>} secondary={<Typography variant="h6" sx={{ fontWeight: 800, color: 'primary.main', mt: 0.5 }}>28 / 25</Typography>} disableTypography />
+                </ListItem>
+              </List>
+              <Button variant="outlined" color="primary" fullWidth sx={{ mt: 2, py: 1.5, fontWeight: 700 }}>{tViewReport}</Button>
+            </CardContent>
+          </Card>
         </Grid>
 
         {/* Middle Column */}
-        <Grid item xs={12} md={4}>
-          <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" color="primary" gutterBottom>{tHealthProfile}</Typography>
-            <Divider sx={{ mb: 2 }} />
-            
-            <Typography variant="subtitle2" gutterBottom>{tHealthSensitivity}</Typography>
-            <RadioGroup row value={healthInfo.healthSensitivity} onChange={e => setHealthInfo({...healthInfo, healthSensitivity: e.target.value})} sx={{ mb: 2 }}>
-              <FormControlLabel value="low" control={<Radio size="small" />} label={tLow} />
-              <FormControlLabel value="medium" control={<Radio size="small" />} label={tMedium} />
-              <FormControlLabel value="high" control={<Radio size="small" />} label={tHigh} />
-            </RadioGroup>
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Card sx={{ mb: 4 }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tHealthProfile}</Typography>
+              
+              <Box sx={{ p: 2.5, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider', mb: 3 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: 'text.secondary' }}>{tHealthSensitivity}</Typography>
+                <RadioGroup row value={healthInfo.healthSensitivity} onChange={e => setHealthInfo({...healthInfo, healthSensitivity: e.target.value})}>
+                  <FormControlLabel value="low" control={<Radio size="small" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tLow}</Typography>} />
+                  <FormControlLabel value="medium" control={<Radio size="small" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tMedium}</Typography>} />
+                  <FormControlLabel value="high" control={<Radio size="small" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tHigh}</Typography>} />
+                </RadioGroup>
+              </Box>
 
-            <Typography variant="subtitle2" gutterBottom>{tAgeGroup}</Typography>
-            <RadioGroup row value={healthInfo.ageGroup} onChange={e => setHealthInfo({...healthInfo, ageGroup: e.target.value})} sx={{ mb: 2 }}>
-              <FormControlLabel value="child" control={<Radio size="small" />} label={tChild} />
-              <FormControlLabel value="adult" control={<Radio size="small" />} label={tAdult} />
-              <FormControlLabel value="elderly" control={<Radio size="small" />} label={tElderly} />
-            </RadioGroup>
+              <Box sx={{ p: 2.5, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider', mb: 3 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: 'text.secondary' }}>{tAgeGroup}</Typography>
+                <RadioGroup row value={healthInfo.ageGroup} onChange={e => setHealthInfo({...healthInfo, ageGroup: e.target.value})}>
+                  <FormControlLabel value="child" control={<Radio size="small" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tChild}</Typography>} />
+                  <FormControlLabel value="adult" control={<Radio size="small" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tAdult}</Typography>} />
+                  <FormControlLabel value="elderly" control={<Radio size="small" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tElderly}</Typography>} />
+                </RadioGroup>
+              </Box>
 
-            <Typography variant="subtitle2" gutterBottom>{tPreExist}</Typography>
-            <FormGroup sx={{ mb: 3 }}>
-              {['Asthma', 'Allergies', 'Heart Disease', 'Respiratory', 'Sensitive to Pollution', 'Lung Condition'].map(cond => (
-                <FormControlLabel 
-                  key={cond}
-                  control={<Checkbox size="small" checked={healthInfo.conditions.includes(cond)} onChange={() => handleConditionToggle(cond)} />} 
-                  label={conditionTranslations[cond] || cond} 
-                />
-              ))}
-            </FormGroup>
+              <Box sx={{ p: 2.5, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider', mb: 3 }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: 'text.secondary' }}>{tPreExist}</Typography>
+                <FormGroup>
+                  {['Asthma', 'Allergies', 'Heart Disease', 'Respiratory', 'Sensitive to Pollution', 'Lung Condition'].map(cond => (
+                    <FormControlLabel 
+                      key={cond}
+                      control={<Checkbox size="small" checked={healthInfo.conditions.includes(cond)} onChange={() => handleConditionToggle(cond)} />} 
+                      label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{conditionTranslations[cond] || cond}</Typography>} 
+                      sx={{ mb: 0.5 }}
+                    />
+                  ))}
+                </FormGroup>
+              </Box>
 
-            <Button variant="contained" color="primary" fullWidth onClick={saveHealthProfile} disabled={isHealthSaving}>
-              {isHealthSaving ? tSaving : tSaveHealth}
-            </Button>
-          </Paper>
+              <Button variant="contained" color="primary" fullWidth onClick={saveHealthProfile} disabled={isHealthSaving} sx={{ py: 1.5, fontWeight: 700 }}>
+                {isHealthSaving ? tSaving : tSaveHealth}
+              </Button>
+            </CardContent>
+          </Card>
           
-          <Paper sx={{ p: 3 }}>
-            <Typography variant="h6" color="primary" gutterBottom>{tAccountActions}</Typography>
-            <Divider sx={{ mb: 2 }} />
-            <Button variant="outlined" fullWidth startIcon={<Lock />} sx={{ mb: 1 }}>{tChangePwd}</Button>
-            <Button variant="outlined" fullWidth color="error" onClick={logout} sx={{ mb: 3 }}>{tLogout}</Button>
-            <Typography variant="caption" color="error" display="block" align="center">{tDangerZone}</Typography>
-            <Button variant="contained" fullWidth color="error" sx={{ mt: 1 }}>{tDeleteAcc}</Button>
-          </Paper>
+          <Card sx={{ mb: 4, bgcolor: 'error.50', border: '1px solid', borderColor: 'error.200' }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 3, color: 'error.main' }}>{tAccountActions}</Typography>
+              <Button variant="outlined" fullWidth startIcon={<Lock />} sx={{ mb: 2, py: 1.5, fontWeight: 700, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tChangePwd}</Button>
+              <Button variant="outlined" fullWidth color="error" onClick={logout} sx={{ mb: 4, py: 1.5, fontWeight: 700, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tLogout}</Button>
+              <Divider sx={{ mb: 3, borderColor: 'error.200' }} />
+              <Typography variant="caption" color="error" sx={{ display: 'block', mb: 1, fontWeight: 700, letterSpacing: '0.05em' }}>{tDangerZone.toUpperCase()}</Typography>
+              <Button variant="contained" fullWidth color="error" sx={{ py: 1.5, fontWeight: 700 }}>{tDeleteAcc}</Button>
+            </CardContent>
+          </Card>
         </Grid>
 
         {/* Right Column */}
-        <Grid item xs={12} md={4}>
-          <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" color="primary" gutterBottom>{tFavLocs}</Typography>
-            <Divider sx={{ mb: 1 }} />
-            <List>
-              <ListItem secondaryAction={<IconButton edge="end"><Delete /></IconButton>}>
-                <ListItemIcon><Star sx={{ color: '#f1c40f' }} /></ListItemIcon>
-                <ListItemText primary={tHomeAndheri} secondary="AQI: 45 🟢" />
-              </ListItem>
-              <ListItem secondaryAction={<IconButton edge="end"><Delete /></IconButton>}>
-                <ListItemIcon><Star sx={{ color: '#f1c40f' }} /></ListItemIcon>
-                <ListItemText primary={tWorkBkc} secondary="AQI: 85 🟡" />
-              </ListItem>
-            </List>
-            <Button variant="outlined" fullWidth startIcon={<LocationOn />}>{tAddLocation}</Button>
-          </Paper>
+        <Grid size={{ xs: 12, md: 4 }}>
+          <Card sx={{ mb: 4 }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tFavLocs}</Typography>
+              <List sx={{ p: 0, mb: 3 }}>
+                <ListItem sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }} secondaryAction={<IconButton edge="end" color="error"><Delete /></IconButton>}>
+                  <ListItemIcon sx={{ minWidth: 40 }}><Star sx={{ color: '#f59e0b' }} /></ListItemIcon>
+                  <ListItemText primary={<Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{tHomeAndheri}</Typography>} secondary={<Typography variant="caption" sx={{ fontWeight: 600, color: 'success.main' }}>AQI: 45 🟢</Typography>} disableTypography />
+                </ListItem>
+                <ListItem sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }} secondaryAction={<IconButton edge="end" color="error"><Delete /></IconButton>}>
+                  <ListItemIcon sx={{ minWidth: 40 }}><Star sx={{ color: '#f59e0b' }} /></ListItemIcon>
+                  <ListItemText primary={<Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{tWorkBkc}</Typography>} secondary={<Typography variant="caption" sx={{ fontWeight: 600, color: 'warning.main' }}>AQI: 85 🟡</Typography>} disableTypography />
+                </ListItem>
+              </List>
+              <Button variant="outlined" color="primary" fullWidth startIcon={<LocationOn />} sx={{ py: 1.5, fontWeight: 700 }}>{tAddLocation}</Button>
+            </CardContent>
+          </Card>
 
-          <Paper sx={{ p: 3, mb: 3 }}>
-            <Typography variant="h6" color="primary" gutterBottom>{tNotifPrefs}</Typography>
-            <Divider sx={{ mb: 2 }} />
-            <FormGroup>
-              <FormControlLabel control={<Switch defaultChecked />} label={tPush} />
-              <FormControlLabel control={<Switch defaultChecked />} label={tEmailAlerts} />
-              <FormControlLabel control={<Switch />} label={tSmsAlerts} />
-            </FormGroup>
-            <Button variant="contained" fullWidth sx={{ mt: 2 }}>{tSavePrefs}</Button>
-          </Paper>
+          <Card sx={{ mb: 4 }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tNotifPrefs}</Typography>
+              <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider', mb: 3 }}>
+                <FormGroup>
+                  <FormControlLabel control={<Switch defaultChecked color="primary" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tPush}</Typography>} sx={{ mb: 1 }} />
+                  <FormControlLabel control={<Switch defaultChecked color="primary" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tEmailAlerts}</Typography>} sx={{ mb: 1 }} />
+                  <FormControlLabel control={<Switch color="primary" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tSmsAlerts}</Typography>} />
+                </FormGroup>
+              </Box>
+              <Button variant="contained" fullWidth sx={{ py: 1.5, fontWeight: 700 }}>{tSavePrefs}</Button>
+            </CardContent>
+          </Card>
 
         </Grid>
       </Grid>

@@ -1,4 +1,4 @@
-import { Box, Typography, Paper, Grid, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, CircularProgress } from '@mui/material';
+import { Box, Typography, Paper, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, CircularProgress } from '@mui/material';
 import { useState, useEffect } from 'react';
 import api from '../services/api';
 import AQIMap from '../components/map/AQIMap';

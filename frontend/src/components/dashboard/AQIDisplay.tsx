@@ -1,72 +1,105 @@
-import { Card, CardContent, Typography, Box, Grid, Button } from '@mui/material';
+import { Card, CardContent, Typography, Box, Grid, Button, useTheme } from '@mui/material';
 import { useTranslation } from '../../hooks/useTranslation';
+import { getAqiColor } from '../../theme/theme';
+import { motion } from 'framer-motion';
+import { ArrowForward } from '@mui/icons-material';
 
 export default function AQIDisplay({ data, locationName = 'Mumbai' }: { data: any, locationName?: string }) {
   const translatedNoData = useTranslation("No data available");
   const translatedYourLocation = useTranslation("YOUR LOCATION");
   const translatedViewFull = useTranslation("View Full Station Details");
   const translatedCategory = useTranslation(data?.category || 'Unknown');
+  const theme = useTheme();
 
   if (!data) return <Card sx={{ height: '100%' }}><CardContent>{translatedNoData}</CardContent></Card>;
 
-  const getAQIColor = (aqi: number) => {
-    if (aqi <= 50) return '#27ae60';
-    if (aqi <= 100) return '#f1c40f';
-    if (aqi <= 200) return '#e67e22';
-    if (aqi <= 300) return '#e74c3c';
-    return '#8e44ad';
-  };
+  const aqiColor = getAqiColor(data.aqi);
+  const maxAqi = 500;
+  const radius = 46;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (Math.min(data.aqi, maxAqi) / maxAqi) * circumference;
 
   return (
-    <Card sx={{ height: '100%', position: 'relative', overflow: 'hidden' }}>
-      <Box sx={{ height: 6, width: '100%', bgcolor: getAQIColor(data.aqi), position: 'absolute', top: 0, left: 0 }} />
-      
-      <CardContent sx={{ pt: 3 }}>
-        <Typography color="textSecondary" gutterBottom variant="overline">
-          {translatedYourLocation} ({locationName})
-        </Typography>
-        
-        <Box sx={{ display: 'flex', alignItems: 'flex-start', mt: 1, mb: 2 }}>
-          <Box sx={{ 
-            bgcolor: getAQIColor(data.aqi), 
-            color: data.aqi <= 100 ? '#000' : '#fff',
-            borderRadius: 2, 
-            px: 2, 
-            py: 1, 
-            display: 'inline-flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
-          }} className="aqi-badge">
-            <Typography variant="h3" sx={{ fontWeight: 700, lineHeight: 1 }}>{data.aqi}</Typography>
-            <Typography variant="caption" sx={{ fontWeight: 600 }}>{translatedCategory}</Typography>
+    <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', p: 3 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 3 }}>
+          <Box>
+            <Typography color="text.secondary" variant="subtitle2" sx={{ letterSpacing: '0.05em' }}>
+              {translatedYourLocation}
+            </Typography>
+            <Typography variant="h5" sx={{ fontWeight: 700, mt: 0.5 }}>
+              {locationName}
+            </Typography>
           </Box>
-          
-          <Box sx={{ ml: 3, flex: 1 }}>
-            <Grid container spacing={1}>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="textSecondary">PM2.5</Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>{data.pm25.toFixed(1)} μg/m³</Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="textSecondary">PM10</Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>{data.pm10.toFixed(1)} μg/m³</Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="textSecondary">NO2</Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>{data.no2.toFixed(1)} μg/m³</Typography>
-              </Grid>
-              <Grid item xs={6}>
-                <Typography variant="caption" color="textSecondary">O3</Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>{data.o3.toFixed(1)} μg/m³</Typography>
-              </Grid>
+          <Box sx={{ px: 1.5, py: 0.5, borderRadius: 1.5, bgcolor: `${aqiColor}15`, color: aqiColor, border: `1px solid ${aqiColor}30` }}>
+            <Typography variant="caption" sx={{ fontWeight: 700 }}>
+              {translatedCategory}
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
+          {/* Circular Gauge */}
+          <Box sx={{ position: 'relative', width: 120, height: 120, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width="120" height="120" style={{ transform: 'rotate(-90deg)', position: 'absolute' }}>
+              <circle
+                cx="60" cy="60" r={radius}
+                fill="none"
+                stroke={theme.palette.divider}
+                strokeWidth="8"
+              />
+              <motion.circle
+                cx="60" cy="60" r={radius}
+                fill="none"
+                stroke={aqiColor}
+                strokeWidth="8"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                initial={{ strokeDashoffset: circumference }}
+                animate={{ strokeDashoffset }}
+                transition={{ duration: 1.5, ease: "easeOut" }}
+              />
+            </svg>
+            <Box sx={{ textAlign: 'center', zIndex: 1 }}>
+              <Typography variant="h3" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1 }}>
+                {data.aqi}
+              </Typography>
+              <Typography variant="caption" sx={{ fontWeight: 600, color: 'text.secondary' }}>
+                AQI
+              </Typography>
+            </Box>
+          </Box>
+
+          {/* Pollutant Grid */}
+          <Box sx={{ ml: 4, flex: 1 }}>
+            <Grid container spacing={2}>
+              {[
+                { label: 'PM2.5', value: data.pm25 },
+                { label: 'PM10', value: data.pm10 },
+                { label: 'NO2', value: data.no2 },
+                { label: 'O3', value: data.o3 }
+              ].map((pollutant) => (
+                <Grid size={{ xs: 6 }} key={pollutant.label}>
+                  <Box sx={{ p: 1.5, borderRadius: 2, bgcolor: 'background.default', border: `1px solid ${theme.palette.divider}` }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>{pollutant.label}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 700, mt: 0.5 }}>{pollutant.value.toFixed(1)} <span style={{ fontSize: '0.7em', color: theme.palette.text.secondary }}>μg/m³</span></Typography>
+                  </Box>
+                </Grid>
+              ))}
             </Grid>
           </Box>
         </Box>
-        
-        <Button variant="outlined" color="primary" size="small" fullWidth sx={{ mt: 1 }}>
-          {translatedViewFull}
-        </Button>
+
+        <Box sx={{ mt: 'auto' }}>
+          <Button 
+            variant="text" 
+            color="inherit" 
+            endIcon={<ArrowForward />} 
+            sx={{ fontWeight: 600, color: 'text.secondary', '&:hover': { color: 'primary.main', bgcolor: 'transparent' } }}
+          >
+            {translatedViewFull}
+          </Button>
+        </Box>
       </CardContent>
     </Card>
   );
