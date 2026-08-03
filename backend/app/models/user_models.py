@@ -10,13 +10,23 @@ class User(Base):
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, index=True)
     email = Column(String, unique=True, index=True)
-    phone = Column(String, nullable=True)
     hashed_password = Column(String)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    profile = relationship("Profile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+
+class Profile(Base):
+    __tablename__ = "profiles"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    phone = Column(String, nullable=True)
     location = Column(String, nullable=True)
     health_sensitivity = Column(String, default="medium")
     age_group = Column(String, default="adult")
     _conditions = Column('conditions', Text, default="[]")
-    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    user = relationship("User", back_populates="profile")
     
     @property
     def conditions(self):

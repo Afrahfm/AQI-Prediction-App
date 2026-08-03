@@ -191,7 +191,7 @@ export default function Home() {
           </Grid>
 
           <Grid size={{ xs: 12, md: 4 }} component={motion.div} variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }}>
-            <Card sx={{ height: '100%', borderRadius: 4, bgcolor: 'primary.main', color: 'white' }}>
+            <Card sx={{ height: '100%', borderRadius: 4, bgcolor: '#0f172a', color: 'white' }}>
               <CardContent sx={{ p: 3, display: 'flex', flexDirection: 'column', height: '100%' }}>
                 <Typography gutterBottom variant="overline" sx={{ fontWeight: 700, letterSpacing: 1, opacity: 0.8 }}>
                   {translatedQuickActions}

@@ -12,3 +12,4 @@ aiohttp
 requests
 python-json-logger
 email-validator
+psycopg2-binary

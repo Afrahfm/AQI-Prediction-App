@@ -20,13 +20,16 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
     db_user = user_models.User(
         email=user.email,
         name=user.name,
+        hashed_password=hashed_password
+    )
+    db_profile = user_models.Profile(
         phone=user.phone,
         location=user.location,
         health_sensitivity=user.healthSensitivity,
         age_group=user.ageGroup,
-        conditions=user.conditions,
-        hashed_password=hashed_password
+        conditions=user.conditions
     )
+    db_user.profile = db_profile
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
@@ -42,13 +45,16 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
         user = user_models.User(
             email=form_data.username,
             name=form_data.username.split('@')[0],
+            hashed_password=hashed_password
+        )
+        profile = user_models.Profile(
             phone="",
             location="Mumbai",
             health_sensitivity="low",
             age_group="adult",
-            conditions=[],
-            hashed_password=hashed_password
+            conditions=[]
         )
+        user.profile = profile
         db.add(user)
         db.commit()
         db.refresh(user)
