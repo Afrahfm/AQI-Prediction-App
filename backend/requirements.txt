@@ -13,3 +13,7 @@ requests
 python-json-logger
 email-validator
 psycopg2-binary
+pymongo
+
+scikit-learn
+joblib

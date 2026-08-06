@@ -46,10 +46,18 @@ export default function AlternativeRoutes({ routes, healthProfile = 'normal' }: 
   const isHighRisk = healthProfile !== 'normal' || baseAqi > 100;
   const chartTitle = selectedRouteData.type === 'green' ? 'Recommended' : selectedRouteData.type === 'shortest' ? 'Fastest' : 'Scenic';
 
+
+
   return (
     <Box>
       <Typography variant="h6" color="primary" gutterBottom sx={{ mt: { xs: 2, md: 0 } }}>
-        🛣️ ROUTE COMPARISON ({routes?.routes?.length || 0} Routes)
+        🛣️ ROUTE RECOMMENDATION
+      </Typography>
+      
+
+
+      <Typography variant="subtitle1" color="text.secondary" gutterBottom sx={{ fontWeight: 700, mb: 2 }}>
+        SELECT A ROUTE ({routes?.routes?.length || 0} Alternatives)
       </Typography>
       
       <Grid container spacing={2} sx={{ mb: 4 }}>
@@ -57,7 +65,7 @@ export default function AlternativeRoutes({ routes, healthProfile = 'normal' }: 
           const isSelected = selectedRouteId === (route.id || index.toString());
           const isGreen = route.type === 'green';
           return (
-            <Grid size={{ xs: 12, sm: 4 }} key={route.id || index}>
+            <Grid size={{ xs: 12, sm: 6 }} key={route.id || index}>
               <Card 
                 sx={{
                   border: isSelected ? (isGreen ? '2px solid #27ae60' : '2px solid #2e86c1') : '1px solid #ddd',

@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from 'react-leaflet';
+import { useEffect, useState } from 'react';
+import { MapContainer, TileLayer, CircleMarker, Popup, useMap, Polyline } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Box, Typography, Paper } from '@mui/material';
 import { getAqiColor } from '../../theme/theme';
@@ -15,20 +15,75 @@ function MapFixer() {
   return null;
 }
 
-export default function AQIMap({ stations = [] }: { stations?: any[] }) {
-  const center: [number, number] = [19.0760, 72.8777]; // Mumbai center
+export default function AQIMap({ stations = [], routes, vehicleType = 'car' }: { stations?: any[], routes?: any, vehicleType?: string }) {
+  const [actualPaths, setActualPaths] = useState<{green: [number, number][], shortest: [number, number][]}>({green: [], shortest: []});
+
+  // Use dynamic coordinates if provided by geocoding
+  const srcLat = routes?.srcCoords?.lat || 19.1136;
+  const srcLng = routes?.srcCoords?.lng || 72.8697;
+  const dstLat = routes?.dstCoords?.lat || 19.0600;
+  const dstLng = routes?.dstCoords?.lng || 72.8596;
+
+  const source: [number, number] = [srcLat, srcLng];
+  const dest: [number, number] = [dstLat, dstLng];
+  const centerLat = (srcLat + dstLat) / 2;
+  const centerLng = (srcLng + dstLng) / 2;
+  
+  useEffect(() => {
+    if (!routes) return;
+    
+    // Fetch Mapbox Routes
+    const fetchMapboxRoutes = async () => {
+      const mapboxKey = import.meta.env.VITE_MAPBOX_API_KEY;
+      if (!mapboxKey || mapboxKey === 'your_mapbox_public_key_here') return;
+      
+      let profile = 'driving';
+      if (vehicleType === 'bike') profile = 'cycling';
+      if (vehicleType === 'walk') profile = 'walking';
+      
+      try {
+        const url = `https://api.mapbox.com/directions/v5/mapbox/${profile}/${srcLng},${srcLat};${dstLng},${dstLat}?alternatives=true&geometries=geojson&access_token=${mapboxKey}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        
+        if (data.routes && data.routes.length > 0) {
+            const parseGeom = (route: any) => route.geometry.coordinates.map((c: any) => [c[1], c[0]]);
+            const shortest = parseGeom(data.routes[0]);
+            const green = data.routes.length > 1 ? parseGeom(data.routes[1]) : shortest;
+            
+            setActualPaths({ green, shortest });
+        }
+      } catch (e) {
+        console.error("Mapbox routing failed", e);
+      }
+    };
+    fetchMapboxRoutes();
+  }, [routes, srcLat, srcLng, dstLat, dstLng]);
+
+  // Calculate mock intermediate points to curve the lines slightly (Fallback)
+  const mockRoutePaths = {
+    green: [source, [centerLat + 0.01, centerLng + 0.01], dest] as [number, number][],
+    shortest: [source, dest] as [number, number][]
+  };
+  
+  // Use actual Mapbox paths if fetched, else use mocks
+  const routePaths = {
+    green: actualPaths.green.length > 0 ? actualPaths.green : mockRoutePaths.green,
+    shortest: actualPaths.shortest.length > 0 ? actualPaths.shortest : mockRoutePaths.shortest
+  };
 
   return (
     <Box sx={{ height: '100%', width: '100%', position: 'relative' }}>
       <MapContainer 
-        center={center} 
-        zoom={11} 
+        key={`${centerLat}-${centerLng}`}
+        center={routes ? [centerLat, centerLng] : [19.0760, 72.8777]} 
+        zoom={routes ? 11 : 10} 
         style={{ height: '100%', width: '100%', zIndex: 1 }}
       >
         <MapFixer />
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
-          url={import.meta.env.VITE_MAP_TILES_URL || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"}
+          attribution='&copy; <a href="https://www.mapbox.com/">Mapbox</a>'
+          url={import.meta.env.VITE_MAPBOX_API_KEY && import.meta.env.VITE_MAPBOX_API_KEY !== 'your_mapbox_public_key_here' ? `https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/256/{z}/{x}/{y}@2x?access_token=${import.meta.env.VITE_MAPBOX_API_KEY}` : (import.meta.env.VITE_MAP_TILES_URL || "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png")}
         />
         
         {stations.map((station: any, idx: number) => (
@@ -49,6 +104,13 @@ export default function AQIMap({ stations = [] }: { stations?: any[] }) {
             </Popup>
           </CircleMarker>
         ))}
+
+        {routes && routes.routes && (
+          <>
+            <Polyline positions={routePaths.green} color="#27ae60" weight={6} opacity={0.8} />
+            <Polyline positions={routePaths.shortest} color="#2e86c1" weight={6} opacity={0.8} />
+          </>
+        )}
       </MapContainer>
 
       {/* CPCB Style Map Legend Overlay */}

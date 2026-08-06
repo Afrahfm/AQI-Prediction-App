@@ -27,12 +27,16 @@ export default function AQIDisplay({ data, locationName = 'Mumbai' }: { data: an
             <Typography color="text.secondary" variant="subtitle2" sx={{ letterSpacing: '0.05em' }}>
               {translatedYourLocation}
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 700, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 700, mt: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
               {locationName}
+              <Box component="span" sx={{ fontSize: '0.45em', bgcolor: 'primary.main', color: 'white', px: 1, py: 0.5, borderRadius: 1, fontWeight: 'bold' }}>
+                Powered by ML
+              </Box>
             </Typography>
           </Box>
-          <Box sx={{ px: 1.5, py: 0.5, borderRadius: 1.5, bgcolor: `${aqiColor}15`, color: aqiColor, border: `1px solid ${aqiColor}30` }}>
-            <Typography variant="caption" sx={{ fontWeight: 700 }}>
+          <Box sx={{ px: 1.5, py: 0.5, borderRadius: 1.5, bgcolor: `${aqiColor}15`, color: aqiColor, border: `1px solid ${aqiColor}30`, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <Typography variant="caption" sx={{ opacity: 0.8 }}>Severity</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 800 }}>
               {translatedCategory}
             </Typography>
           </Box>

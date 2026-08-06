@@ -10,6 +10,7 @@ export interface User {
   healthSensitivity: string;
   ageGroup: string;
   conditions: string[];
+  role: string;
   createdAt: string;
 }
 

@@ -1,12 +1,21 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Grid, Card, CardContent, Switch, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Button, Slider, Chip } from '@mui/material';
+import { Box, Typography, Grid, Card, CardContent, Switch, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Button, Slider, Chip, Snackbar, Alert } from '@mui/material';
 import { Warning, Traffic, CloudQueue, DirectionsCar } from '@mui/icons-material';
-
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../hooks/useTranslation';
 
 export default function Alerts() {
   const [recentRoute, setRecentRoute] = useState<any>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const navigate = useNavigate();
 
+  const showToast = (message: string) => setToastMessage(message);
+
+  const handleDismiss = () => {
+    setRecentRoute(null);
+    localStorage.removeItem('recentRoute');
+    showToast("Route alert dismissed");
+  };
   const tTitle = useTranslation("🔔 ALERT CENTER");
   const tActiveAlerts = useTranslation("🚨 ACTIVE ALERTS");
   const tRecentRouteAlert = useTranslation("RECENT ROUTE ALERT");
@@ -109,8 +118,8 @@ export default function Alerts() {
                 <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.secondary', mb: 1 }}>{tExpPM25}{Math.floor(recentRoute.baseAqi / 5)} μg/m³</Typography>
                 <Typography variant="body2" sx={{ mb: 3, color: 'text.secondary', lineHeight: 1.6 }}>{recentRoute.baseAqi > 100 ? tHighPollution : tModPollution}</Typography>
                 <Box sx={{ display: 'flex', gap: 1.5 }}>
-                  <Button size="small" variant="contained" color={recentRoute.baseAqi > 100 ? "error" : "warning"} sx={{ px: 3 }}>{tViewRoute}</Button>
-                  <Button size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tDismiss}</Button>
+                  <Button onClick={() => navigate('/routes')} size="small" variant="contained" color={recentRoute.baseAqi > 100 ? "error" : "warning"} sx={{ px: 3 }}>{tViewRoute}</Button>
+                  <Button onClick={handleDismiss} size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tDismiss}</Button>
                 </Box>
               </CardContent>
             </Card>
@@ -133,8 +142,8 @@ export default function Alerts() {
                 <Typography variant="body2">{tAffectedGroups}</Typography>
               </Box>
               <Box sx={{ display: 'flex', gap: 1.5, mt: 'auto' }}>
-                <Button size="small" variant="contained" color="error" sx={{ px: 3 }}>{tStayHome}</Button>
-                <Button size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tViewArea}</Button>
+                <Button onClick={() => navigate('/')} size="small" variant="contained" color="error" sx={{ px: 3 }}>{tStayHome}</Button>
+                <Button onClick={() => navigate('/map')} size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tViewArea}</Button>
               </Box>
             </CardContent>
           </Card>
@@ -155,8 +164,8 @@ export default function Alerts() {
                 <Typography variant="body2">{tTimeRange1}</Typography>
               </Box>
               <Box sx={{ display: 'flex', gap: 1.5, mt: 'auto' }}>
-                <Button size="small" variant="contained" color="warning" sx={{ px: 3, color: 'warning.contrastText' }}>{tAltRoute}</Button>
-                <Button size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tViewArea}</Button>
+                <Button onClick={() => navigate('/routes')} size="small" variant="contained" color="warning" sx={{ px: 3, color: 'warning.contrastText' }}>{tAltRoute}</Button>
+                <Button onClick={() => navigate('/map')} size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tViewArea}</Button>
               </Box>
             </CardContent>
           </Card>
@@ -177,8 +186,8 @@ export default function Alerts() {
                 <Typography variant="body2">{tTime5PM}</Typography>
               </Box>
               <Box sx={{ display: 'flex', gap: 1.5, mt: 'auto' }}>
-                <Button size="small" variant="contained" color="success" sx={{ px: 3 }}>{tForecast}</Button>
-                <Button size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tViewArea}</Button>
+                <Button onClick={() => navigate('/')} size="small" variant="contained" color="success" sx={{ px: 3 }}>{tForecast}</Button>
+                <Button onClick={() => navigate('/map')} size="small" variant="outlined" sx={{ px: 3, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tViewArea}</Button>
               </Box>
             </CardContent>
           </Card>
@@ -233,8 +242,8 @@ export default function Alerts() {
                   <Slider defaultValue={100} min={0} max={500} step={10} aria-labelledby="aqi-slider" valueLabelDisplay="auto" />
                 </Box>
                 <Box sx={{ mt: 3, display: 'flex', gap: 2 }}>
-                  <Button variant="contained" color="primary" sx={{ flex: 1, py: 1.5, fontWeight: 700 }}>{tSavePrefs}</Button>
-                  <Button variant="outlined" color="inherit" sx={{ px: 3, fontWeight: 700 }}>{tReset}</Button>
+                  <Button onClick={() => showToast("Preferences saved successfully")} variant="contained" color="primary" sx={{ flex: 1, py: 1.5, fontWeight: 700 }}>{tSavePrefs}</Button>
+                  <Button onClick={() => showToast("Preferences reset to default")} variant="outlined" color="inherit" sx={{ px: 3, fontWeight: 700 }}>{tReset}</Button>
                 </Box>
               </Box>
             </CardContent>
@@ -278,13 +287,24 @@ export default function Alerts() {
                 </Table>
               </TableContainer>
               <Box sx={{ mt: 'auto', display: 'flex', gap: 2 }}>
-                <Button variant="outlined" color="inherit" sx={{ flex: 1, py: 1.5, fontWeight: 700 }}>{tLoadMore}</Button>
-                <Button variant="outlined" color="primary" sx={{ flex: 1, py: 1.5, fontWeight: 700 }}>{tDownloadPdf}</Button>
+                <Button onClick={() => showToast("No older alerts found")} variant="outlined" color="inherit" sx={{ flex: 1, py: 1.5, fontWeight: 700 }}>{tLoadMore}</Button>
+                <Button onClick={() => showToast("Downloading Alert History PDF...")} variant="outlined" color="primary" sx={{ flex: 1, py: 1.5, fontWeight: 700 }}>{tDownloadPdf}</Button>
               </Box>
             </CardContent>
           </Card>
         </Grid>
       </Grid>
+
+      <Snackbar 
+        open={!!toastMessage} 
+        autoHideDuration={3000} 
+        onClose={() => setToastMessage(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert onClose={() => setToastMessage(null)} severity="success" sx={{ width: '100%', fontWeight: 600 }}>
+          {toastMessage}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 }

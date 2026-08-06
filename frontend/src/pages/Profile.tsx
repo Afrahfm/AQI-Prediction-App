@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Grid, Avatar, Button, Divider, List, ListItem, ListItemText, ListItemIcon, Switch, FormControlLabel, RadioGroup, Radio, Checkbox, FormGroup, TextField, IconButton, Card, CardContent } from '@mui/material';
+import { Box, Typography, Grid, Avatar, Button, Divider, List, ListItem, ListItemText, ListItemIcon, Switch, FormControlLabel, RadioGroup, Radio, Checkbox, FormGroup, TextField, IconButton, Card, CardContent, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
 import { Star, Delete, Lock, LocationOn } from '@mui/icons-material';
+import api from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from '../hooks/useTranslation';
 
@@ -8,6 +9,14 @@ export default function Profile() {
   const { user, updateProfile, updateHealthProfile, logout } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [isHealthSaving, setIsHealthSaving] = useState(false);
+  
+  const [feedback, setFeedback] = useState("");
+  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
+  const [feedbackSuccess, setFeedbackSuccess] = useState(false);
+  
+  const [locations, setLocations] = useState<any[]>([]);
+  const [isAddLocOpen, setIsAddLocOpen] = useState(false);
+  const [newLocName, setNewLocName] = useState("");
   
   // Local state for forms pre-filled with user data
   const [personalInfo, setPersonalInfo] = useState({
@@ -99,8 +108,54 @@ export default function Profile() {
         ageGroup: user.ageGroup || 'adult',
         conditions: user.conditions || []
       });
+      fetchLocations();
     }
   }, [user]);
+
+  const fetchLocations = async () => {
+    try {
+      const res = await api.get('/users/locations');
+      setLocations(res.data);
+    } catch (error) {
+      console.error("Failed to fetch locations", error);
+    }
+  };
+
+  const handleAddLocation = async () => {
+    if (!newLocName.trim()) return;
+    try {
+      await api.post('/users/locations', { name: newLocName, lat: "", lng: "" });
+      setNewLocName("");
+      setIsAddLocOpen(false);
+      fetchLocations();
+    } catch (error) {
+      console.error("Failed to add location", error);
+    }
+  };
+
+  const handleDeleteLocation = async (id: number) => {
+    try {
+      await api.delete(`/users/locations/${id}`);
+      fetchLocations();
+    } catch (error) {
+      console.error("Failed to delete location", error);
+    }
+  };
+
+  const downloadFullReport = () => {
+    if (!user) return;
+    const content = `AQI PREDICTION APP - PERSONAL REPORT\n\nName: ${user.name}\nEmail: ${user.email}\nHealth Sensitivity: ${user.healthSensitivity}\nAge Group: ${user.ageGroup}\nConditions: ${user.conditions.join(', ')}\n\nPersonal Statistics:\nTotal Trips Planned: 45\nAverage Exposure: 78 μg/m³ PM2.5\nMost Polluted Route: Andheri - Dadar (AQI: 120)\nLeast Polluted Route: Juhu - Bandra (AQI: 55)\nAlerts Received/Ack: 28 / 25\n\nGenerated on: ${new Date().toLocaleString()}`;
+    
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'personal_aqi_report.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
   const handleConditionToggle = (cond: string) => {
     setHealthInfo(prev => ({
@@ -121,6 +176,21 @@ export default function Profile() {
     setIsHealthSaving(true);
     await updateHealthProfile(healthInfo);
     setIsHealthSaving(false);
+  };
+
+  const submitFeedback = async () => {
+    if (!feedback.trim()) return;
+    setIsSubmittingFeedback(true);
+    try {
+      await api.post('/feedback/', { message: feedback });
+      setFeedback("");
+      setFeedbackSuccess(true);
+      setTimeout(() => setFeedbackSuccess(false), 3000);
+    } catch (error) {
+      console.error("Failed to submit feedback", error);
+    } finally {
+      setIsSubmittingFeedback(false);
+    }
   };
 
   return (
@@ -171,7 +241,7 @@ export default function Profile() {
                   <ListItemText primary={<Typography variant="subtitle2" sx={{ fontWeight: 600 }}>{tAlertsAck}</Typography>} secondary={<Typography variant="h6" sx={{ fontWeight: 800, color: 'primary.main', mt: 0.5 }}>28 / 25</Typography>} disableTypography />
                 </ListItem>
               </List>
-              <Button variant="outlined" color="primary" fullWidth sx={{ mt: 2, py: 1.5, fontWeight: 700 }}>{tViewReport}</Button>
+              <Button onClick={downloadFullReport} variant="outlined" color="primary" fullWidth sx={{ mt: 2, py: 1.5, fontWeight: 700 }}>{tViewReport}</Button>
             </CardContent>
           </Card>
         </Grid>
@@ -238,16 +308,18 @@ export default function Profile() {
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tFavLocs}</Typography>
               <List sx={{ p: 0, mb: 3 }}>
-                <ListItem sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }} secondaryAction={<IconButton edge="end" color="error"><Delete /></IconButton>}>
-                  <ListItemIcon sx={{ minWidth: 40 }}><Star sx={{ color: '#f59e0b' }} /></ListItemIcon>
-                  <ListItemText primary={<Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{tHomeAndheri}</Typography>} secondary={<Typography variant="caption" sx={{ fontWeight: 600, color: 'success.main' }}>AQI: 45 🟢</Typography>} disableTypography />
-                </ListItem>
-                <ListItem sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }} secondaryAction={<IconButton edge="end" color="error"><Delete /></IconButton>}>
-                  <ListItemIcon sx={{ minWidth: 40 }}><Star sx={{ color: '#f59e0b' }} /></ListItemIcon>
-                  <ListItemText primary={<Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{tWorkBkc}</Typography>} secondary={<Typography variant="caption" sx={{ fontWeight: 600, color: 'warning.main' }}>AQI: 85 🟡</Typography>} disableTypography />
-                </ListItem>
+                {locations.length === 0 ? (
+                  <Typography variant="body2" color="text.secondary" sx={{ p: 2, textAlign: 'center' }}>No favorite locations yet.</Typography>
+                ) : (
+                  locations.map((loc) => (
+                    <ListItem key={loc.id} sx={{ px: 2, py: 1.5, mb: 1, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider' }} secondaryAction={<IconButton edge="end" color="error" onClick={() => handleDeleteLocation(loc.id)}><Delete /></IconButton>}>
+                      <ListItemIcon sx={{ minWidth: 40 }}><Star sx={{ color: '#f59e0b' }} /></ListItemIcon>
+                      <ListItemText primary={<Typography variant="subtitle2" sx={{ fontWeight: 700 }}>{loc.name}</Typography>} disableTypography />
+                    </ListItem>
+                  ))
+                )}
               </List>
-              <Button variant="outlined" color="primary" fullWidth startIcon={<LocationOn />} sx={{ py: 1.5, fontWeight: 700 }}>{tAddLocation}</Button>
+              <Button variant="outlined" color="primary" fullWidth startIcon={<LocationOn />} onClick={() => setIsAddLocOpen(true)} sx={{ py: 1.5, fontWeight: 700 }}>{tAddLocation}</Button>
             </CardContent>
           </Card>
 
@@ -265,8 +337,57 @@ export default function Profile() {
             </CardContent>
           </Card>
 
+          <Card sx={{ mb: 4 }}>
+            <CardContent sx={{ p: 3 }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>Submit Feedback</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                Help us improve AirQualityAI by sharing your thoughts or reporting issues.
+              </Typography>
+              <TextField 
+                fullWidth 
+                multiline 
+                rows={4} 
+                variant="outlined" 
+                placeholder="Write your feedback here..." 
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                sx={{ mb: 2 }}
+              />
+              <Button 
+                variant="contained" 
+                color="secondary" 
+                fullWidth 
+                onClick={submitFeedback} 
+                disabled={isSubmittingFeedback || !feedback.trim()}
+                sx={{ py: 1.5, fontWeight: 700 }}
+              >
+                {isSubmittingFeedback ? "Submitting..." : (feedbackSuccess ? "Sent Successfully!" : "Submit Feedback")}
+              </Button>
+            </CardContent>
+          </Card>
+
         </Grid>
       </Grid>
+      
+      <Dialog open={isAddLocOpen} onClose={() => setIsAddLocOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle sx={{ fontWeight: 800 }}>Add Location</DialogTitle>
+        <DialogContent>
+          <TextField
+            autoFocus
+            margin="dense"
+            label="Location Name"
+            type="text"
+            fullWidth
+            variant="outlined"
+            value={newLocName}
+            onChange={(e) => setNewLocName(e.target.value)}
+          />
+        </DialogContent>
+        <DialogActions sx={{ p: 2, pt: 0 }}>
+          <Button onClick={() => setIsAddLocOpen(false)} color="inherit">Cancel</Button>
+          <Button onClick={handleAddLocation} variant="contained" color="primary">Add</Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

@@ -18,6 +18,8 @@ import Alerts from './pages/Alerts';
 import Profile from './pages/Profile';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import AdminPanel from './pages/AdminPanel';
+import Feedback from './pages/Feedback';
 
 // Layout Components
 import Header from './components/common/Header';
@@ -80,7 +82,13 @@ function App() {
                 <Route path="/routes" element={<RoutePlanner />} />
                 <Route path="/health" element={<HealthDashboard />} />
                 <Route path="/alerts" element={<Alerts />} />
+                <Route path="/feedback" element={<Feedback />} />
                 <Route path="/profile" element={<Profile />} />
+                <Route path="/admin" element={
+                  <ProtectedRoute>
+                    <AdminPanel />
+                  </ProtectedRoute>
+                } />
               </Route>
               
               {/* Default Route */}

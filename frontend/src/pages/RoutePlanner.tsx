@@ -1,6 +1,6 @@
 import { Box, Typography, TextField, Button, Grid, RadioGroup, FormControlLabel, Radio, CircularProgress, Snackbar, Alert, Card, CardContent } from '@mui/material';
 import { DirectionsCar, DirectionsBus, DirectionsWalk, PedalBike } from '@mui/icons-material';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../services/api';
 import AlternativeRoutes from '../components/route/AlternativeRoutes';
 
@@ -12,6 +12,7 @@ export default function RoutePlannerPage() {
   const [routes, setRoutes] = useState<any>(null);
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertMessage, setAlertMessage] = useState("");
+  const [hasSearched, setHasSearched] = useState(false);
   
   const [from, setFrom] = useState("Andheri East, Mumbai");
   const [to, setTo] = useState("Bandra Kurla Complex");
@@ -37,17 +38,40 @@ export default function RoutePlannerPage() {
   const tShowOnMap = useTranslation("🗺️ SHOW ON MAP");
   const tPlanCommute = useTranslation("Plan your commute minimizing exposure to pollutants");
 
+  const geocodeLocation = async (location: string) => {
+    try {
+      const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(location)}`);
+      const data = await response.json();
+      if (data && data.length > 0) {
+        return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+      }
+    } catch (e) {
+      console.error("Geocoding failed for", location);
+    }
+    return null;
+  };
+
   const handleFindRoute = async () => {
     if (!from || !to) return;
     setLoading(true);
     try {
+      setAlertMessage("Locating addresses and calculating AQI exposure...");
+      setAlertOpen(true);
+      
+      let srcCoords = await geocodeLocation(from);
+      let dstCoords = await geocodeLocation(to);
+      
+      // Fallback to defaults if geocoding fails
+      if (!srcCoords) srcCoords = { lat: 19.1136, lng: 72.8697 };
+      if (!dstCoords) dstCoords = { lat: 19.0600, lng: 72.8596 };
+
       const response = await api.post('/routes/alternatives', {
-        source: { name: from, lat: 19.1136, lng: 72.8697 },
-        destination: { name: to, lat: 19.0600, lng: 72.8596 },
+        source: { name: from, lat: srcCoords.lat, lng: srcCoords.lng },
+        destination: { name: to, lat: dstCoords.lat, lng: dstCoords.lng },
         vehicle_type: vehicleType,
         health_profile: healthProfile
       });
-      setRoutes(response.data);
+      setRoutes({ ...response.data, srcCoords, dstCoords }); // Pass coords for map
       
       const bestRoute = response.data.routes[0];
       if (bestRoute && (bestRoute.aqi_exposure > 100 || healthProfile !== 'normal')) {
@@ -61,8 +85,16 @@ export default function RoutePlannerPage() {
       console.error(err);
     } finally {
       setLoading(false);
+      setHasSearched(true);
     }
   };
+
+  // Auto-refetch when vehicleType changes, if the user has already performed a search.
+  useEffect(() => {
+    if (hasSearched) {
+      handleFindRoute();
+    }
+  }, [vehicleType]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Box sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, maxWidth: 1400, mx: 'auto' }}>
@@ -141,7 +173,7 @@ export default function RoutePlannerPage() {
               <Button variant="contained" color="primary" fullWidth sx={{ py: 1.5, fontWeight: 700, mb: 2 }} onClick={handleFindRoute} disabled={loading}>
                 {loading ? <CircularProgress size={24} color="inherit" /> : tFindRoute}
               </Button>
-              <Button variant="outlined" color="inherit" fullWidth sx={{ py: 1.5, fontWeight: 700 }} onClick={() => navigate('/map')}>
+              <Button variant="outlined" color="inherit" fullWidth sx={{ py: 1.5, fontWeight: 700 }} onClick={() => navigate('/map', { state: { routes, vehicleType, healthProfile } })}>
                 {tShowOnMap}
               </Button>
             </CardContent>

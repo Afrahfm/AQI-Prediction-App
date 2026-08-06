@@ -1,5 +1,5 @@
 import { Box, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Divider, Button, Typography, IconButton, Tooltip } from '@mui/material';
-import { Dashboard, Map, DirectionsCar, HealthAndSafety, Notifications, Person, Logout, ChevronLeft, ChevronRight } from '@mui/icons-material';
+import { Dashboard, Map, DirectionsCar, HealthAndSafety, Notifications, Person, Logout, ChevronLeft, ChevronRight, AdminPanelSettings, Feedback as FeedbackIcon } from '@mui/icons-material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { useTranslation } from '../../hooks/useTranslation';
@@ -88,7 +88,7 @@ const TranslatedMenuItem = ({ item, isSelected, navigate, isCollapsed }: any) =>
 export default function Sidebar({ isCollapsed, setIsCollapsed }: { isCollapsed: boolean, setIsCollapsed: (val: boolean) => void }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const tLogout = useTranslation("Logout");
 
   const menuItems = [
@@ -97,8 +97,13 @@ export default function Sidebar({ isCollapsed, setIsCollapsed }: { isCollapsed: 
     { text: 'Routes', icon: <DirectionsCar fontSize="small" />, path: '/routes' },
     { text: 'Health', icon: <HealthAndSafety fontSize="small" />, path: '/health' },
     { text: 'Alerts', icon: <Notifications fontSize="small" />, path: '/alerts' },
+    { text: 'Feedback', icon: <FeedbackIcon fontSize="small" />, path: '/feedback' },
     { text: 'Profile', icon: <Person fontSize="small" />, path: '/profile' },
   ];
+
+  if (user?.role === 'admin') {
+    menuItems.push({ text: 'Admin Panel', icon: <AdminPanelSettings fontSize="small" />, path: '/admin' });
+  }
 
   const handleLogout = () => {
     logout();

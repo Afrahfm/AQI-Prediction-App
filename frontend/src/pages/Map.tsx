@@ -1,5 +1,6 @@
 import { Box, Typography, Paper, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, CircularProgress } from '@mui/material';
 import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import api from '../services/api';
 import AQIMap from '../components/map/AQIMap';
 import { getAqiColor } from '../theme/theme';
@@ -16,6 +17,10 @@ const stationLocations = [
 import { useTranslation } from '../hooks/useTranslation';
 
 export default function MapPage() {
+  const location = useLocation();
+  const routesData = location.state?.routes;
+  const vehicleType = location.state?.vehicleType || 'car';
+
   const [stations, setStations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -74,7 +79,7 @@ export default function MapPage() {
 
       {/* Map Container */}
       <Paper sx={{ p: 0, height: 500, mb: 4, position: 'relative', overflow: 'hidden' }}>
-        <AQIMap stations={stations} />
+        <AQIMap stations={stations} routes={routesData} vehicleType={vehicleType} />
       </Paper>
 
       {/* Data Table */}
