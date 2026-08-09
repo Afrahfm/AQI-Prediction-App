@@ -1,5 +1,6 @@
 import { useState, useContext, useEffect } from 'react';
-import { Box, Typography, TextField, Button, Paper, Checkbox, FormControlLabel, Divider, Grid, MenuItem, FormGroup, FormControl, Select } from '@mui/material';
+import { Box, Typography, TextField, Button, Paper, Checkbox, FormControlLabel, Divider, MenuItem, FormGroup, FormControl, Select, Grid } from '@mui/material';
+import Logo from '../components/common/Logo';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { LanguageContext, LANGUAGES } from '../context/LanguageContext';
@@ -119,10 +120,12 @@ export default function Register() {
           </Box>
 
           <Box sx={{ textAlign: 'center', mb: 3 }}>
-            <motion.div initial={{ scale: 0.8 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring' }}>
-              <Typography variant="h4" color="primary" sx={{ fontWeight: 800, mb: 1 }}>🌱 AirQualityAI</Typography>
-            </motion.div>
-            <Typography variant="body2" color="textSecondary">{tSubtitle}</Typography>
+            <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <Box sx={{ mb: 1 }}>
+                <Logo size="large" />
+              </Box>
+              <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>{tSubtitle}</Typography>
+            </Box>
           </Box>
           
           <form onSubmit={handleSubmit}>

@@ -26,8 +26,10 @@ export default function AQIMap({ stations = [], routes, vehicleType = 'car' }: {
 
   const source: [number, number] = [srcLat, srcLng];
   const dest: [number, number] = [dstLat, dstLng];
-  const centerLat = (srcLat + dstLat) / 2;
-  const centerLng = (srcLng + dstLng) / 2;
+  
+  // Use routes center if available, otherwise use the first station's coordinates, or default to Mumbai
+  const centerLat = routes ? ((srcLat + dstLat) / 2) : (stations && stations.length > 0 ? stations[0].lat : 19.0760);
+  const centerLng = routes ? ((srcLng + dstLng) / 2) : (stations && stations.length > 0 ? stations[0].lng : 72.8777);
   
   useEffect(() => {
     if (!routes) return;
@@ -76,7 +78,7 @@ export default function AQIMap({ stations = [], routes, vehicleType = 'car' }: {
     <Box sx={{ height: '100%', width: '100%', position: 'relative' }}>
       <MapContainer 
         key={`${centerLat}-${centerLng}`}
-        center={routes ? [centerLat, centerLng] : [19.0760, 72.8777]} 
+        center={[centerLat, centerLng]} 
         zoom={routes ? 11 : 10} 
         style={{ height: '100%', width: '100%', zIndex: 1 }}
       >

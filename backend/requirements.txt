@@ -17,3 +17,7 @@ pymongo
 
 scikit-learn
 joblib
+
+# Google Auth & Email OTP
+google-auth
+fastapi-mail

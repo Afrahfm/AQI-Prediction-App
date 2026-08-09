@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .core.database import engine, SessionLocal
 from .core.security import get_password_hash
 from .models import user_models
-from .api.endpoints import auth, aqi, routes, users, alerts, translation, admin, feedback
+from .api.endpoints import auth, aqi, routes, users, alerts, translation, admin, feedback, ai
 
 # Create DB tables
 user_models.Base.metadata.create_all(bind=engine)
@@ -14,35 +14,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
-@app.on_event("startup")
-def startup_event():
-    db = SessionLocal()
-    try:
-        admin_email = "admin@ad.com"
-        admin_user = db.query(user_models.User).filter(user_models.User.email == admin_email).first()
-        if not admin_user:
-            hashed_password = get_password_hash("12345")
-            db_user = user_models.User(
-                email=admin_email,
-                name="Administrator",
-                hashed_password=hashed_password,
-                role="admin"
-            )
-            db_profile = user_models.Profile(
-                phone="",
-                location="",
-                health_sensitivity="normal",
-                age_group="adult",
-                conditions=[]
-            )
-            db_user.profile = db_profile
-            db.add(db_user)
-            db.commit()
-            print("Root admin created automatically on startup.")
-    except Exception as e:
-        print(f"Error creating root admin: {e}")
-    finally:
-        db.close()
+
 
 
 # Enable CORS for frontend integration
@@ -62,6 +34,7 @@ app.include_router(alerts.router, prefix="/api/alerts", tags=["Alerts"])
 app.include_router(translation.router, prefix="/api/translate", tags=["Translation"])
 app.include_router(admin.router, prefix="/api/admin", tags=["Admin"])
 app.include_router(feedback.router, prefix="/api/feedback", tags=["Feedback"])
+app.include_router(ai.router, prefix="/api/ai", tags=["AI"])
 
 @app.get("/")
 def read_root():

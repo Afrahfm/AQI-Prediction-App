@@ -11,7 +11,8 @@ router = APIRouter()
 def submit_feedback(feedback: schemas.FeedbackCreate, db: Session = Depends(get_db), current_user: user_models.User = Depends(get_current_user)):
     db_feedback = user_models.Feedback(
         user_id=current_user.id,
-        message=feedback.message
+        message=feedback.message,
+        rating=feedback.rating
     )
     db.add(db_feedback)
     db.commit()

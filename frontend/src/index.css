@@ -1,9 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
 :root {
-  font-family: 'Roboto', Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light;
+  color-scheme: light dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -12,52 +14,152 @@
 
 body {
   margin: 0;
-  background-color: #f4f6f9;
+  background-color: transparent; /* Managed by MUI */
 }
 
-/* Animations */
-.card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+/* Base Animations */
+.animate-fade {
+  animation: fadeIn 0.5s ease-out forwards;
 }
 
-.card:hover {
+.animate-slide {
+  animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-scale {
+  animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Micro Interactions */
+.hover-lift {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+.hover-lift:hover {
   transform: translateY(-4px);
-  boxShadow: 0 12px 24px rgba(0,0,0,0.15);
 }
 
-.shimmer {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+.card-glow:hover {
+  box-shadow: 0 0 20px rgba(30, 136, 229, 0.2);
+}
+
+/* Skeleton Loading Premium */
+.skeleton {
+  background: linear-gradient(90deg, rgba(200,200,200,0.1) 25%, rgba(200,200,200,0.2) 50%, rgba(200,200,200,0.1) 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  animation: premiumShimmer 1.5s infinite linear;
+  border-radius: 8px;
 }
 
-@keyframes shimmer {
+/* Keyframes */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes premiumShimmer {
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
 }
 
-.aqi-badge {
-  animation: pulse 2s infinite;
+/* Chart Animations */
+.recharts-line-curve {
+  animation: drawLine 1.5s ease-out forwards;
+  stroke-dasharray: 2000;
+  stroke-dashoffset: 2000;
 }
 
-@keyframes pulse {
-  0% { opacity: 1; }
-  50% { opacity: 0.8; }
-  100% { opacity: 1; }
+@keyframes drawLine {
+  to {
+    stroke-dashoffset: 0;
+  }
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
+/* Counters */
+.counter-animate {
+  animation: countUp 1s ease-out forwards;
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* API Sync Pulse */
+.api-sync-dot {
+  position: relative;
+  display: inline-block;
   width: 8px;
   height: 8px;
+  border-radius: 50%;
+  background-color: #00C853;
+}
+
+.api-sync-dot::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  border-radius: 50%;
+  border: 2px solid #00C853;
+  animation: ripple 2s infinite ease-out;
+}
+
+@keyframes ripple {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+/* Custom Scrollbar for Glass UI */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f1f1; 
+  background: transparent; 
 }
 ::-webkit-scrollbar-thumb {
-  background: #c1c1c1; 
+  background: rgba(150, 150, 150, 0.3); 
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8; 
+  background: rgba(150, 150, 150, 0.5); 
+}
+
+/* Landing Page Animations */
+.landing-gradient-bg {
+  background: linear-gradient(135deg, #0F172A 0%, #1e293b 100%);
+}
+.glass-nav {
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(66, 165, 245, 0.4);
+  box-shadow: 0 0 10px rgba(66, 165, 245, 0.2);
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
 }

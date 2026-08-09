@@ -16,6 +16,36 @@ class User(Base):
     
     profile = relationship("Profile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     feedbacks = relationship("Feedback", back_populates="user", cascade="all, delete-orphan")
+    route_history = relationship("RouteHistory", back_populates="user", cascade="all, delete-orphan")
+
+class RouteHistory(Base):
+    __tablename__ = "route_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    
+    # Source details
+    source_name = Column(String)
+    source_lat = Column(String)
+    source_lng = Column(String)
+    
+    # Destination details
+    dest_name = Column(String)
+    dest_lat = Column(String)
+    dest_lng = Column(String)
+    
+    # Query parameters
+    mode_of_transport = Column(String, default="car")
+    health_profile = Column(String, default="normal")
+    type = Column(String) # exposure, alternatives
+    
+    # We can store the full route response as JSON string if we want, 
+    # but for history just the request details are usually enough
+    # route_data = Column(Text, nullable=True) 
+    
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    user = relationship("User", back_populates="route_history")
 
 class Profile(Base):
     __tablename__ = "profiles"
@@ -67,8 +97,31 @@ class Feedback(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"))
     message = Column(Text)
+    rating = Column(Integer, nullable=True)
     status = Column(String, default="pending") # pending, reviewed
     created_at = Column(DateTime, default=datetime.utcnow)
     
     user = relationship("User", back_populates="feedbacks")
 
+class AdminPromotionRequest(Base):
+    __tablename__ = "admin_promotions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    admin_id = Column(Integer, ForeignKey("admin_profile.id"))
+    otp = Column(String)
+    status = Column(String, default="pending") # pending, completed, expired
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    user = relationship("User", foreign_keys=[user_id])
+    admin = relationship("Admin", foreign_keys=[admin_id])
+
+class Admin(Base):
+    __tablename__ = "admin_profile"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, index=True)
+    email = Column(String, unique=True, index=True)
+    hashed_password = Column(String)
+    role = Column(String, default="admin")
+    created_at = Column(DateTime, default=datetime.utcnow)

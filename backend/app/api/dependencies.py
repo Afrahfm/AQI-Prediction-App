@@ -26,5 +26,8 @@ def get_current_user(
         
     user = db.query(user_models.User).filter(user_models.User.email == email).first()
     if user is None:
+        user = db.query(user_models.Admin).filter(user_models.Admin.email == email).first()
+        
+    if user is None:
         raise credentials_exception
     return user

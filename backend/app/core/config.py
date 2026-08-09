@@ -21,6 +21,16 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: str = 'your-secret-key-change-this'
     JWT_ALGORITHM: str = 'HS256'
     JWT_EXPIRATION: int = 86400
+    # Google Auth
+    GOOGLE_CLIENT_ID: str = ''
+    GOOGLE_CLIENT_SECRET: str = ''
+    
+    # Email SMTP Settings for OTP
+    SMTP_HOST: str = ''
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ''
+    SMTP_PASSWORD: str = ''
+    SMTP_FROM_EMAIL: str = 'noreply@aqiprediction.com'
     
     # Server
     API_HOST: str = '0.0.0.0'

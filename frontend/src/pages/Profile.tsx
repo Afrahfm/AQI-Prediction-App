@@ -1,26 +1,23 @@
 import { useState, useEffect } from 'react';
-import { Box, Typography, Grid, Avatar, Button, Divider, List, ListItem, ListItemText, ListItemIcon, Switch, FormControlLabel, RadioGroup, Radio, Checkbox, FormGroup, TextField, IconButton, Card, CardContent, Dialog, DialogTitle, DialogContent, DialogActions } from '@mui/material';
-import { Star, Delete, Lock, LocationOn } from '@mui/icons-material';
+import { Box, Typography, Grid, Avatar, Button, List, ListItem, ListItemText, ListItemIcon, RadioGroup, Radio, Checkbox, FormGroup, FormControlLabel, TextField, IconButton, Card, CardContent, Dialog, DialogTitle, DialogContent, DialogActions, Select, MenuItem, InputLabel, FormControl } from '@mui/material';
+import { Star, Delete, LocationOn } from '@mui/icons-material';
 import api from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { useTranslation } from '../hooks/useTranslation';
 
 export default function Profile() {
-  const { user, updateProfile, updateHealthProfile, logout } = useAuth();
+  const { user, updateProfile, updateHealthProfile, handleAuthSuccess } = useAuth();
   const [isSaving, setIsSaving] = useState(false);
   const [isHealthSaving, setIsHealthSaving] = useState(false);
   
-  const [feedback, setFeedback] = useState("");
-  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
-  const [feedbackSuccess, setFeedbackSuccess] = useState(false);
-  
+
   const [locations, setLocations] = useState<any[]>([]);
   const [isAddLocOpen, setIsAddLocOpen] = useState(false);
   const [newLocName, setNewLocName] = useState("");
   
   // Local state for forms pre-filled with user data
   const [personalInfo, setPersonalInfo] = useState({
-    name: '', email: '', phone: '', location: ''
+    name: '', email: '', phone: '', location: '', role: ''
   });
   
   const [healthInfo, setHealthInfo] = useState({
@@ -71,27 +68,16 @@ export default function Profile() {
   const tPreExist = useTranslation("Pre-existing Conditions");
   const tSaveHealth = useTranslation("Save Health Profile");
 
-  const tAccountActions = useTranslation("🔐 Account Actions");
-  const tChangePwd = useTranslation("Change Password");
-  const tLogout = useTranslation("Logout");
-  const tDangerZone = useTranslation("Danger Zone");
-  const tDeleteAcc = useTranslation("Delete Account");
 
   const tFavLocs = useTranslation("📍 Favorite Locations");
   const tAddLocation = useTranslation("Add Location");
   
-  const tNotifPrefs = useTranslation("🔔 Notification Preferences");
-  const tPush = useTranslation("Push Notifications");
-  const tEmailAlerts = useTranslation("Email Alerts");
-  const tSmsAlerts = useTranslation("SMS Alerts");
-  const tSavePrefs = useTranslation("Save Preferences");
 
   // Mock data translations
   const tAvgExposureVal = useTranslation("78 μg/m³ PM2.5");
   const tMostPollutedVal = useTranslation("Andheri - Dadar (AQI: 120)");
   const tLeastPollutedVal = useTranslation("Juhu - Bandra (AQI: 55)");
-  const tHomeAndheri = useTranslation("Home: Andheri East");
-  const tWorkBkc = useTranslation("Work: BKC, Mumbai");
+
   const tManagePersonal = useTranslation("Manage your personal information, health preferences, and account settings");
 
 
@@ -101,7 +87,8 @@ export default function Profile() {
         name: user.name || '',
         email: user.email || '',
         phone: user.phone || '',
-        location: user.location || ''
+        location: user.location || '',
+        role: user.role || 'user'
       });
       setHealthInfo({
         healthSensitivity: user.healthSensitivity || 'medium',
@@ -169,6 +156,14 @@ export default function Profile() {
   const savePersonalInfo = async () => {
     setIsSaving(true);
     await updateProfile(personalInfo);
+    if (personalInfo.role !== user?.role) {
+      try {
+        const res = await api.post('/users/me/role', { role: personalInfo.role });
+        await handleAuthSuccess(res.data.access_token);
+      } catch (err) {
+        console.error("Failed to switch role", err);
+      }
+    }
     setIsSaving(false);
   };
 
@@ -178,20 +173,6 @@ export default function Profile() {
     setIsHealthSaving(false);
   };
 
-  const submitFeedback = async () => {
-    if (!feedback.trim()) return;
-    setIsSubmittingFeedback(true);
-    try {
-      await api.post('/feedback/', { message: feedback });
-      setFeedback("");
-      setFeedbackSuccess(true);
-      setTimeout(() => setFeedbackSuccess(false), 3000);
-    } catch (error) {
-      console.error("Failed to submit feedback", error);
-    } finally {
-      setIsSubmittingFeedback(false);
-    }
-  };
 
   return (
     <Box sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, maxWidth: 1400, mx: 'auto' }}>
@@ -213,7 +194,22 @@ export default function Profile() {
               <TextField fullWidth label={tName} size="small" margin="normal" value={personalInfo.name} onChange={e => setPersonalInfo({...personalInfo, name: e.target.value})} sx={{ mb: 2 }} />
               <TextField fullWidth label={tEmail} size="small" margin="normal" value={personalInfo.email} onChange={e => setPersonalInfo({...personalInfo, email: e.target.value})} sx={{ mb: 2 }} />
               <TextField fullWidth label={tPhone} size="small" margin="normal" value={personalInfo.phone} onChange={e => setPersonalInfo({...personalInfo, phone: e.target.value})} sx={{ mb: 2 }} />
-              <TextField fullWidth label={tLocation} size="small" margin="normal" value={personalInfo.location} onChange={e => setPersonalInfo({...personalInfo, location: e.target.value})} sx={{ mb: 3 }} />
+              <TextField fullWidth label={tLocation} size="small" margin="normal" value={personalInfo.location} onChange={e => setPersonalInfo({...personalInfo, location: e.target.value})} sx={{ mb: 2 }} />
+              {user?.can_toggle_role ? (
+                <FormControl fullWidth size="small" sx={{ mb: 3 }}>
+                  <InputLabel>Role</InputLabel>
+                  <Select
+                    value={personalInfo.role}
+                    label="Role"
+                    onChange={e => setPersonalInfo({...personalInfo, role: e.target.value})}
+                  >
+                    <MenuItem value="user">User</MenuItem>
+                    <MenuItem value="admin">Admin</MenuItem>
+                  </Select>
+                </FormControl>
+              ) : (
+                <TextField fullWidth label="Role" size="small" margin="normal" value={personalInfo.role.toUpperCase()} disabled sx={{ mb: 3 }} />
+              )}
               
               <Button variant="contained" fullWidth onClick={savePersonalInfo} disabled={isSaving} sx={{ py: 1.5, fontWeight: 700 }}>
                 {isSaving ? tSaving : tSaveChanges}
@@ -221,7 +217,8 @@ export default function Profile() {
             </CardContent>
           </Card>
 
-          <Card sx={{ mb: 4 }}>
+          {user?.role !== 'admin' && (
+            <Card sx={{ mb: 4 }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tPersonalStats}</Typography>
               <List sx={{ p: 0 }}>
@@ -244,10 +241,12 @@ export default function Profile() {
               <Button onClick={downloadFullReport} variant="outlined" color="primary" fullWidth sx={{ mt: 2, py: 1.5, fontWeight: 700 }}>{tViewReport}</Button>
             </CardContent>
           </Card>
+          )}
         </Grid>
 
         {/* Middle Column */}
-        <Grid size={{ xs: 12, md: 4 }}>
+        {user?.role !== 'admin' && (
+          <Grid size={{ xs: 12, md: 4 }}>
           <Card sx={{ mb: 4 }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tHealthProfile}</Typography>
@@ -289,21 +288,13 @@ export default function Profile() {
               </Button>
             </CardContent>
           </Card>
-          
-          <Card sx={{ mb: 4, bgcolor: 'error.50', border: '1px solid', borderColor: 'error.200' }}>
-            <CardContent sx={{ p: 3 }}>
-              <Typography variant="h6" sx={{ fontWeight: 800, mb: 3, color: 'error.main' }}>{tAccountActions}</Typography>
-              <Button variant="outlined" fullWidth startIcon={<Lock />} sx={{ mb: 2, py: 1.5, fontWeight: 700, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tChangePwd}</Button>
-              <Button variant="outlined" fullWidth color="error" onClick={logout} sx={{ mb: 4, py: 1.5, fontWeight: 700, bgcolor: 'white', '&:hover': { bgcolor: 'white' } }}>{tLogout}</Button>
-              <Divider sx={{ mb: 3, borderColor: 'error.200' }} />
-              <Typography variant="caption" color="error" sx={{ display: 'block', mb: 1, fontWeight: 700, letterSpacing: '0.05em' }}>{tDangerZone.toUpperCase()}</Typography>
-              <Button variant="contained" fullWidth color="error" sx={{ py: 1.5, fontWeight: 700 }}>{tDeleteAcc}</Button>
-            </CardContent>
-          </Card>
+
         </Grid>
+        )}
 
         {/* Right Column */}
-        <Grid size={{ xs: 12, md: 4 }}>
+        {user?.role !== 'admin' && (
+          <Grid size={{ xs: 12, md: 4 }}>
           <Card sx={{ mb: 4 }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tFavLocs}</Typography>
@@ -323,50 +314,12 @@ export default function Profile() {
             </CardContent>
           </Card>
 
-          <Card sx={{ mb: 4 }}>
-            <CardContent sx={{ p: 3 }}>
-              <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>{tNotifPrefs}</Typography>
-              <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: 2, border: '1px solid', borderColor: 'divider', mb: 3 }}>
-                <FormGroup>
-                  <FormControlLabel control={<Switch defaultChecked color="primary" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tPush}</Typography>} sx={{ mb: 1 }} />
-                  <FormControlLabel control={<Switch defaultChecked color="primary" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tEmailAlerts}</Typography>} sx={{ mb: 1 }} />
-                  <FormControlLabel control={<Switch color="primary" />} label={<Typography variant="body2" sx={{ fontWeight: 600 }}>{tSmsAlerts}</Typography>} />
-                </FormGroup>
-              </Box>
-              <Button variant="contained" fullWidth sx={{ py: 1.5, fontWeight: 700 }}>{tSavePrefs}</Button>
-            </CardContent>
-          </Card>
 
-          <Card sx={{ mb: 4 }}>
-            <CardContent sx={{ p: 3 }}>
-              <Typography variant="h6" sx={{ fontWeight: 800, mb: 3 }}>Submit Feedback</Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                Help us improve AirQualityAI by sharing your thoughts or reporting issues.
-              </Typography>
-              <TextField 
-                fullWidth 
-                multiline 
-                rows={4} 
-                variant="outlined" 
-                placeholder="Write your feedback here..." 
-                value={feedback}
-                onChange={(e) => setFeedback(e.target.value)}
-                sx={{ mb: 2 }}
-              />
-              <Button 
-                variant="contained" 
-                color="secondary" 
-                fullWidth 
-                onClick={submitFeedback} 
-                disabled={isSubmittingFeedback || !feedback.trim()}
-                sx={{ py: 1.5, fontWeight: 700 }}
-              >
-                {isSubmittingFeedback ? "Submitting..." : (feedbackSuccess ? "Sent Successfully!" : "Submit Feedback")}
-              </Button>
-            </CardContent>
-          </Card>
+
+
 
         </Grid>
+        )}
       </Grid>
       
       <Dialog open={isAddLocOpen} onClose={() => setIsAddLocOpen(false)} maxWidth="xs" fullWidth>

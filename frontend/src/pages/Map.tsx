@@ -1,33 +1,75 @@
-import { Box, Typography, Paper, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, CircularProgress } from '@mui/material';
+import { Box, Typography, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Chip, CircularProgress, TextField, InputAdornment } from '@mui/material';
 import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import AQIMap from '../components/map/AQIMap';
 import { getAqiColor } from '../theme/theme';
-import { Download, Search, MyLocation } from '@mui/icons-material';
+import { Search } from '@mui/icons-material';
 
-const stationLocations = [
-  { name: 'Andheri', lat: 19.1136, lng: 72.8697 },
-  { name: 'Bandra', lat: 19.0596, lng: 72.8295 },
-  { name: 'Dadar', lat: 19.0178, lng: 72.8478 },
-  { name: 'Borivali', lat: 19.2307, lng: 72.8567 },
-  { name: 'Navi Mumbai', lat: 19.0330, lng: 73.0297 },
-];
+const CITIES: Record<string, {name: string, lat: number, lng: number}[]> = {
+  mumbai: [
+    { name: 'Andheri', lat: 19.1136, lng: 72.8697 },
+    { name: 'Bandra', lat: 19.0596, lng: 72.8295 },
+    { name: 'Dadar', lat: 19.0178, lng: 72.8478 },
+    { name: 'Borivali', lat: 19.2307, lng: 72.8567 },
+    { name: 'Navi Mumbai', lat: 19.0330, lng: 73.0297 },
+  ],
+  chennai: [
+    { name: 'Adyar', lat: 13.0012, lng: 80.2565 },
+    { name: 'T Nagar', lat: 13.0418, lng: 80.2341 },
+    { name: 'Velachery', lat: 12.9815, lng: 80.2180 },
+    { name: 'Guindy', lat: 13.0067, lng: 80.2206 },
+    { name: 'Anna Nagar', lat: 13.0850, lng: 80.2101 },
+  ],
+  delhi: [
+    { name: 'Connaught Place', lat: 28.6304, lng: 77.2177 },
+    { name: 'India Gate', lat: 28.6129, lng: 77.2295 },
+    { name: 'Lajpat Nagar', lat: 28.5677, lng: 77.2433 },
+    { name: 'Rohini', lat: 28.7041, lng: 77.1025 },
+    { name: 'Dwarka', lat: 28.5823, lng: 77.0500 },
+  ],
+  bangalore: [
+    { name: 'Indiranagar', lat: 12.9784, lng: 77.6408 },
+    { name: 'Koramangala', lat: 12.9279, lng: 77.6271 },
+    { name: 'Whitefield', lat: 12.9698, lng: 77.7499 },
+    { name: 'Jayanagar', lat: 12.9299, lng: 77.5824 },
+    { name: 'Malleswaram', lat: 13.0031, lng: 77.5643 },
+  ]
+};
 
 import { useTranslation } from '../hooks/useTranslation';
 
 export default function MapPage() {
   const location = useLocation();
+  const navigate = useNavigate();
   const routesData = location.state?.routes;
   const vehicleType = location.state?.vehicleType || 'car';
 
   const [stations, setStations] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCity, setActiveCity] = useState('mumbai');
+
+  const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' && searchQuery.trim()) {
+      const query = searchQuery.trim().toLowerCase();
+      
+      const matchedCity = Object.keys(CITIES).find(city => 
+        city.includes(query) || query.includes(city)
+      );
+
+      if (matchedCity) {
+        setActiveCity(matchedCity);
+      } else {
+        // Fallback to Dashboard if not a major supported map city
+        navigate(`/dashboard?location=${encodeURIComponent(searchQuery.trim())}`);
+      }
+      setSearchQuery('');
+    }
+  };
 
   const tTitle = useTranslation("🌍 AIR QUALITY MAP");
-  const tMyLocation = useTranslation("My Location");
   const tSearch = useTranslation("Search");
-  const tDownload = useTranslation("Download");
   const tMonitoringStations = useTranslation("📋 MONITORING STATIONS");
   const tStation = useTranslation("Station");
   const tAQI = useTranslation("AQI");
@@ -36,16 +78,18 @@ export default function MapPage() {
 
   useEffect(() => {
     const fetchStations = async () => {
+      setLoading(true);
       try {
-        const promises = stationLocations.map(loc => 
+        const currentCityLocations = CITIES[activeCity] || CITIES['mumbai'];
+        const promises = currentCityLocations.map(loc => 
           api.get(`/aqi/current?lat=${loc.lat}&lng=${loc.lng}`)
         );
         const results = await Promise.all(promises);
         
         const stationsData = results.map((res, index) => ({
-          name: stationLocations[index].name,
-          lat: stationLocations[index].lat,
-          lng: stationLocations[index].lng,
+          name: currentCityLocations[index].name,
+          lat: currentCityLocations[index].lat,
+          lng: currentCityLocations[index].lng,
           aqi: res.data.current.aqi,
           pm25: res.data.current.pm25.toFixed(1),
           pm10: res.data.current.pm10.toFixed(1),
@@ -62,7 +106,7 @@ export default function MapPage() {
     };
     
     fetchStations();
-  }, []);
+  }, [activeCity]);
 
   return (
     <Box sx={{ flexGrow: 1 }}>
@@ -70,10 +114,24 @@ export default function MapPage() {
         <Typography variant="h4" color="primary" sx={{ fontWeight: 700 }}>
           {tTitle}
         </Typography>
-        <Box>
-          <Button startIcon={<MyLocation />} sx={{ mr: 1 }}>{tMyLocation}</Button>
-          <Button startIcon={<Search />} sx={{ mr: 1 }}>{tSearch}</Button>
-          <Button variant="outlined" startIcon={<Download />}>{tDownload}</Button>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <TextField 
+            size="small" 
+            placeholder={tSearch} 
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={handleSearchKeyDown}
+            sx={{ mr: 1, bgcolor: 'background.paper', borderRadius: 1, width: 250 }}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <Search fontSize="small" />
+                  </InputAdornment>
+                ),
+              }
+            }}
+          />
         </Box>
       </Box>
 

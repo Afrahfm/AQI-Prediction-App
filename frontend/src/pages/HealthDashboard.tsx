@@ -1,16 +1,26 @@
-import { Box, Typography, Grid, Card, CardContent, CircularProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, List, ListItem, ListItemIcon, ListItemText } from '@mui/material';
+import { Box, Typography, Grid, Card, CardContent, CircularProgress, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, List, ListItem, ListItemIcon, ListItemText, Button, Menu, MenuItem } from '@mui/material';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from 'recharts';
-import { DirectionsRun, HealthAndSafety, MedicalServices, Favorite } from '@mui/icons-material';
-import { useState, useEffect } from 'react';
+import { DirectionsRun, HealthAndSafety, MedicalServices, Favorite, PictureAsPdf, TextSnippet, Email } from '@mui/icons-material';
+import { useState, useEffect, useRef } from 'react';
 import api from '../services/api';
 
 const COLORS = ['#e67e22', '#2e86c1', '#f1c40f', '#27ae60', '#8e44ad'];
 
 import { useTranslation } from '../hooks/useTranslation';
+import html2canvas from 'html2canvas';
+import jsPDF from 'jspdf';
+import { ReportTemplate } from '../components/dashboard/ReportTemplate';
+import { useAuth } from '../hooks/useAuth';
 
 export default function HealthDashboard() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  
+  const [downloadAnchorEl, setDownloadAnchorEl] = useState<null | HTMLElement>(null);
+  const openDownloadMenu = Boolean(downloadAnchorEl);
+  const reportRef = useRef<HTMLDivElement>(null);
+  const locationName = user?.location || 'Mumbai';
 
   const tHealthImpact = useTranslation("HEALTH IMPACT DASHBOARD");
   const tTodaysExposure = useTranslation("Today's Exposure");
@@ -79,14 +89,123 @@ export default function HealthDashboard() {
     pm25: d.pm25
   })) || [];
 
+  const currentAqi = data?.current?.aqi || data?.current?.pm25 || 65;
+  const healthAdvisory = data?.ai_enhanced?.health_advisory || "Air quality is acceptable. However, there may be a risk for some people, particularly those who are unusually sensitive to air pollution.";
+
+  const handleDownloadClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+    setDownloadAnchorEl(event.currentTarget);
+  };
+
+  const handleDownloadClose = () => {
+    setDownloadAnchorEl(null);
+  };
+
+  const handleDownloadText = () => {
+    handleDownloadClose();
+    const textContent = `
+AERIS Intelligence Report - ${locationName}
+Generated on: ${new Date().toLocaleString()}
+
+-- Current Status --
+AQI: ${currentAqi}
+Health Risk: Moderate
+
+-- Health Recommendations --
+${healthAdvisory}
+`;
+    const blob = new Blob([textContent.trim()], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `AERIS_Report_${locationName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadPDF = async () => {
+    handleDownloadClose();
+    if (!reportRef.current) return;
+    
+    try {
+      const canvas = await html2canvas(reportRef.current, {
+        scale: 2,
+        useCORS: true,
+        logging: false
+      });
+      
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+      });
+      
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`AERIS_Report_${locationName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`);
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+    }
+  };
+
+  const handleShareInsights = () => {
+    const subject = `AERIS AQI Insights for ${locationName}`;
+    const body = `Hi,\n\nHere are the latest air quality insights for ${locationName}:\n\n- Current AQI: ${currentAqi}\n- Health Risk: Moderate\n- ${healthAdvisory}\n\nCheck out the AERIS dashboard for more details and smart routing!\n\nBest,\nAERIS Intelligence`;
+    const authUser = user?.email || '';
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&authuser=${encodeURIComponent(authUser)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.open(gmailUrl, '_blank');
+  };
+
   return (
     <Box sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, maxWidth: 1400, mx: 'auto' }}>
-      <Typography variant="h3" color="primary" sx={{ fontWeight: 800, mb: 1, letterSpacing: '-0.025em' }}>
-        {tHealthImpact}
-      </Typography>
-      <Typography variant="body1" color="text.secondary" sx={{ mb: 4, fontWeight: 500 }}>
-        {tInsights}
-      </Typography>
+      
+      {/* Hidden Report Template */}
+      <Box sx={{ position: 'absolute', top: -9999, left: -9999, zIndex: -1 }}>
+        <ReportTemplate 
+          ref={reportRef} 
+          locationName={locationName} 
+          currentAqi={currentAqi} 
+          healthAdvisory={healthAdvisory} 
+        />
+      </Box>
+
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', mb: 4 }}>
+        <Box>
+          <Typography variant="h3" color="primary" sx={{ fontWeight: 800, mb: 1, letterSpacing: '-0.025em' }}>
+            {tHealthImpact}
+          </Typography>
+          <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 500 }}>
+            {tInsights}
+          </Typography>
+        </Box>
+        
+        <Box sx={{ display: 'flex', gap: 2, mt: { xs: 2, md: 0 } }}>
+          <Button variant="outlined" color="primary" sx={{ bgcolor: 'background.paper' }} onClick={handleDownloadClick}>Download Report</Button>
+          <Menu
+            anchorEl={downloadAnchorEl}
+            open={openDownloadMenu}
+            onClose={handleDownloadClose}
+            slotProps={{
+              paper: {
+                elevation: 3,
+                sx: { mt: 1, minWidth: 180, borderRadius: 2 }
+              }
+            }}
+          >
+            <MenuItem onClick={handleDownloadPDF}>
+              <ListItemIcon><PictureAsPdf fontSize="small" color="error" /></ListItemIcon>
+              <ListItemText>Download PDF</ListItemText>
+            </MenuItem>
+            <MenuItem onClick={handleDownloadText}>
+              <ListItemIcon><TextSnippet fontSize="small" color="primary" /></ListItemIcon>
+              <ListItemText>Download Text</ListItemText>
+            </MenuItem>
+          </Menu>
+          <Button variant="contained" color="primary" startIcon={<Email />} onClick={handleShareInsights}>Share Insights</Button>
+        </Box>
+      </Box>
 
       {/* Section A: Exposure Summary KPI Cards */}
       <Grid container spacing={3} sx={{ mb: 4 }}>

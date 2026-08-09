@@ -10,6 +10,8 @@ export interface User {
   healthSensitivity: string;
   ageGroup: string;
   conditions: string[];
+  is_verified_admin?: boolean;
+  can_toggle_role?: boolean;
   role: string;
   createdAt: string;
 }
@@ -23,6 +25,7 @@ interface AuthContextType {
   logout: () => void;
   updateProfile: (data: Partial<User>) => Promise<void>;
   updateHealthProfile: (data: any) => Promise<void>;
+  handleAuthSuccess: (token: string) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -52,18 +55,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       });
       
       const { access_token } = response.data;
-      localStorage.setItem('token', access_token);
-      
-      // Fetch user profile
-      const userResponse = await api.get('/auth/me');
-      const userData = userResponse.data;
-      
-      localStorage.setItem('user', JSON.stringify(userData));
-      setUser(userData);
+      await handleAuthSuccess(access_token);
     } catch (error) {
       console.error('Login error', error);
       throw error;
     }
+  };
+
+  const handleAuthSuccess = async (token: string) => {
+    localStorage.setItem('token', token);
+    
+    // Fetch user profile
+    const userResponse = await api.get('/auth/me');
+    const userData = userResponse.data;
+    
+    localStorage.setItem('user', JSON.stringify(userData));
+    setUser(userData);
   };
 
   const register = async (data: any) => {
@@ -109,7 +116,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, loading, login, register, logout, updateProfile, updateHealthProfile }}>
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, loading, login, register, logout, updateProfile, updateHealthProfile, handleAuthSuccess }}>
       {children}
     </AuthContext.Provider>
   );

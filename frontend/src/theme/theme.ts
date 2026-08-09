@@ -5,61 +5,68 @@ export const getTheme = (mode: PaletteMode) => createTheme({
   palette: {
     mode,
     primary: {
-      main: mode === 'light' ? '#0f172a' : '#f8fafc', // Slate 900 / 50
-      light: mode === 'light' ? '#334155' : '#ffffff',
-      dark: mode === 'light' ? '#020617' : '#cbd5e1',
+      main: '#1E88E5', // Apple Blue
+      light: '#42A5F5',
+      dark: '#1565C0',
     },
     secondary: {
-      main: '#3b82f6', // Blue 500
-      light: '#60a5fa',
-      dark: '#2563eb',
+      main: '#00C853', // Google Green
+      light: '#69F0AE',
+      dark: '#00B248',
     },
-    success: { main: '#10b981' }, // Emerald 500
-    warning: { main: '#f59e0b' }, // Amber 500
-    error: { main: '#ef4444' }, // Red 500
-    info: { main: '#6366f1' }, // Indigo 500
+    success: { main: '#00C853' }, // Emerald 500
+    warning: { main: '#F9A825' }, // Amber 500
+    error: { main: '#EF4444' }, // Red 500
+    info: { main: '#1E88E5' }, // Blue 500
     background: {
-      default: mode === 'light' ? '#fafafa' : '#0a0a0a',
-      paper: mode === 'light' ? '#ffffff' : '#111111',
+      default: mode === 'light' ? '#F8FAFC' : '#0F172A', // Slate 50 / Slate 900
+      paper: mode === 'light' ? 'rgba(255, 255, 255, 0.7)' : 'rgba(15, 23, 42, 0.7)', // Glassmorphism base
     },
     text: {
-      primary: mode === 'light' ? '#0f172a' : '#f8fafc',
-      secondary: mode === 'light' ? '#64748b' : '#94a3b8',
-    }
+      primary: mode === 'light' ? '#0F172A' : '#FFFFFF',
+      secondary: mode === 'light' ? '#64748B' : '#94A3B8',
+    },
+    divider: mode === 'light' ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.08)',
   },
   shape: {
-    borderRadius: 12,
+    borderRadius: 20, // 20px card radius
   },
   typography: {
     fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
-    h1: { fontSize: '2.5rem', fontWeight: 700, letterSpacing: '-0.025em' },
-    h2: { fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.025em' },
-    h3: { fontSize: '1.5rem', fontWeight: 600, letterSpacing: '-0.025em' },
-    h4: { fontSize: '1.25rem', fontWeight: 600, letterSpacing: '-0.025em' },
-    h5: { fontSize: '1.125rem', fontWeight: 600 },
-    h6: { fontSize: '1rem', fontWeight: 600 },
-    body1: { fontSize: '0.9375rem', lineHeight: 1.5 },
-    body2: { fontSize: '0.875rem', lineHeight: 1.5 },
-    subtitle1: { fontSize: '0.875rem', fontWeight: 500 },
-    subtitle2: { fontSize: '0.75rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' },
+    h1: { fontSize: '48px', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1 }, // Hero
+    h2: { fontSize: '34px', fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.2 }, // Page Title
+    h3: { fontSize: '28px', fontWeight: 700, letterSpacing: '-0.015em', lineHeight: 1.3 }, // Section Title
+    h4: { fontSize: '18px', fontWeight: 600, letterSpacing: '-0.01em', lineHeight: 1.4 }, // Card Title
+    body1: { fontSize: '16px', fontWeight: 400, lineHeight: 1.5 }, // Body
+    body2: { fontSize: '14px', fontWeight: 400, lineHeight: 1.5 }, // Secondary
+    caption: { fontSize: '12px', fontWeight: 500, letterSpacing: '0.02em', lineHeight: 1.5, display: 'block' }, // Caption
+    // We override MUI defaults for the following just to be safe
+    h5: { fontSize: '16px', fontWeight: 600 },
+    h6: { fontSize: '14px', fontWeight: 600 },
+    subtitle1: { fontSize: '14px', fontWeight: 500 },
+    subtitle2: { fontSize: '12px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' },
   },
   components: {
     MuiCard: {
       styleOverrides: {
         root: {
-          borderRadius: 16,
+          borderRadius: 20,
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
           boxShadow: mode === 'light' 
-            ? '0 4px 24px rgba(0,0,0,0.04)' 
-            : '0 4px 24px rgba(0,0,0,0.4)',
-          border: mode === 'light' ? '1px solid #f1f5f9' : '1px solid #1e293b',
-          backgroundImage: 'none',
-          transition: 'transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease',
+            ? '0 8px 32px rgba(15, 23, 42, 0.04)' 
+            : '0 8px 32px rgba(0, 0, 0, 0.4)',
+          border: mode === 'light' ? '1px solid rgba(255, 255, 255, 0.5)' : '1px solid rgba(255, 255, 255, 0.05)',
+          backgroundImage: mode === 'light' 
+            ? 'linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.6) 100%)' 
+            : 'linear-gradient(135deg, rgba(30,41,59,0.7) 0%, rgba(15,23,42,0.7) 100%)',
+          transition: 'transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease, border-color 0.3s ease',
           '&:hover': {
-            transform: 'translateY(-2px)',
+            transform: 'translateY(-4px)',
             boxShadow: mode === 'light' 
-              ? '0 12px 32px rgba(0,0,0,0.08)' 
-              : '0 12px 32px rgba(0,0,0,0.6)',
-            borderColor: mode === 'light' ? '#e2e8f0' : '#334155',
+              ? '0 16px 48px rgba(15, 23, 42, 0.08)' 
+              : '0 16px 48px rgba(0, 0, 0, 0.6)',
+            borderColor: mode === 'light' ? 'rgba(30, 136, 229, 0.2)' : 'rgba(30, 136, 229, 0.4)',
           },
         },
       },
@@ -70,24 +77,41 @@ export const getTheme = (mode: PaletteMode) => createTheme({
           borderRadius: 9999,
           textTransform: 'none',
           fontWeight: 600,
-          padding: '8px 24px',
-          boxShadow: 'none',
-          transition: 'all 0.2s ease',
+          padding: '10px 24px',
+          boxShadow: mode === 'light' ? '0 4px 12px rgba(30, 136, 229, 0.15)' : '0 4px 12px rgba(30, 136, 229, 0.3)',
+          transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+          position: 'relative',
+          overflow: 'hidden',
           '&:hover': {
-            boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-            transform: 'translateY(-1px)',
+            boxShadow: mode === 'light' ? '0 6px 16px rgba(30, 136, 229, 0.25)' : '0 6px 16px rgba(30, 136, 229, 0.5)',
+            transform: 'scale(1.02)',
+          },
+          '&:active': {
+            transform: 'scale(0.98)',
           }
-        }
+        },
       },
     },
     MuiAppBar: {
       styleOverrides: {
         root: {
           boxShadow: 'none',
-          borderBottom: mode === 'light' ? '1px solid #e2e8f0' : '1px solid #1e293b',
-          backgroundColor: mode === 'light' ? 'rgba(255, 255, 255, 0.8)' : 'rgba(17, 17, 17, 0.8)',
-          backdropFilter: 'blur(12px)',
-          color: mode === 'light' ? '#0f172a' : '#f8fafc'
+          borderBottom: mode === 'light' ? '1px solid rgba(15, 23, 42, 0.05)' : '1px solid rgba(255, 255, 255, 0.05)',
+          backgroundColor: mode === 'light' ? 'rgba(248, 250, 252, 0.8)' : 'rgba(15, 23, 42, 0.8)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          color: mode === 'light' ? '#0F172A' : '#FFFFFF',
+          transition: 'background-color 0.3s ease, border-color 0.3s ease',
+        }
+      }
+    },
+    MuiDrawer: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: mode === 'light' ? 'rgba(255, 255, 255, 0.8)' : 'rgba(15, 23, 42, 0.8)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          borderRight: mode === 'light' ? '1px solid rgba(15, 23, 42, 0.05)' : '1px solid rgba(255, 255, 255, 0.05)',
         }
       }
     },
@@ -98,13 +122,15 @@ export const getTheme = (mode: PaletteMode) => createTheme({
       styleOverrides: {
         root: {
           '& .MuiOutlinedInput-root': {
-            borderRadius: 12,
-            transition: 'all 0.2s',
+            borderRadius: 16,
+            transition: 'all 0.2s ease',
+            backgroundColor: mode === 'light' ? 'rgba(255, 255, 255, 0.5)' : 'rgba(15, 23, 42, 0.5)',
             '&:hover fieldset': {
-              borderColor: mode === 'light' ? '#cbd5e1' : '#475569',
+              borderColor: mode === 'light' ? '#94A3B8' : '#475569',
             },
             '&.Mui-focused fieldset': {
               borderWidth: '2px',
+              borderColor: '#1E88E5',
             },
           },
         }
@@ -115,6 +141,7 @@ export const getTheme = (mode: PaletteMode) => createTheme({
         root: {
           borderRadius: 8,
           fontWeight: 600,
+          backdropFilter: 'blur(8px)',
         }
       }
     }
@@ -122,10 +149,10 @@ export const getTheme = (mode: PaletteMode) => createTheme({
 });
 
 export const getAqiColor = (aqi: number) => {
-  if (aqi <= 50) return '#10b981'; // Emerald Good
-  if (aqi <= 100) return '#f59e0b'; // Amber Satisfactory
-  if (aqi <= 200) return '#f97316'; // Orange Moderate
-  if (aqi <= 300) return '#ef4444'; // Red Poor
-  if (aqi <= 400) return '#8b5cf6'; // Violet Very Poor
-  return '#9f1239'; // Rose Severe
+  if (aqi <= 50) return '#00C853'; // Emerald Good
+  if (aqi <= 100) return '#F9A825'; // Amber Satisfactory
+  if (aqi <= 200) return '#F97316'; // Orange Moderate
+  if (aqi <= 300) return '#EF4444'; // Red Poor
+  if (aqi <= 400) return '#8B5CF6'; // Violet Very Poor
+  return '#9F1239'; // Rose Severe
 };

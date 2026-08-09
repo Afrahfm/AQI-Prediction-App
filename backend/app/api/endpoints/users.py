@@ -1,9 +1,12 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from typing import Any
+from typing import Any, List
+from datetime import timedelta
 from ...core.database import get_db
 from ...models import user_models, schemas
 from ..dependencies import get_current_user
+from ...core.security import create_access_token
+from ...core.config import settings
 
 router = APIRouter()
 
@@ -14,6 +17,7 @@ def get_profile(current_user: user_models.User = Depends(get_current_user)):
         "id": current_user.id,
         "email": current_user.email,
         "name": current_user.name,
+        "role": current_user.role,
         "created_at": current_user.created_at,
         "phone": profile.phone if profile else "",
         "location": profile.location if profile else "",
@@ -48,6 +52,7 @@ def update_profile(
         "id": current_user.id,
         "email": current_user.email,
         "name": current_user.name,
+        "role": current_user.role,
         "created_at": current_user.created_at,
         "phone": profile.phone if profile else "",
         "location": profile.location if profile else "",
@@ -98,3 +103,84 @@ def delete_location(
     db.delete(db_location)
     db.commit()
     return {"message": "Location deleted successfully"}
+
+@router.get("/me/promotions", response_model=List[schemas.AdminPromotionResponse])
+def get_my_promotions(
+    db: Session = Depends(get_db),
+    current_user: user_models.User = Depends(get_current_user)
+):
+    promotions = db.query(user_models.AdminPromotionRequest).filter(
+        user_models.AdminPromotionRequest.user_id == current_user.id,
+        user_models.AdminPromotionRequest.status == "pending"
+    ).all()
+    return promotions
+
+@router.post("/promotions/{promotion_id}/verify", response_model=schemas.Token)
+def verify_promotion(
+    promotion_id: int,
+    request: schemas.AdminPromotionVerifyRequest,
+    db: Session = Depends(get_db),
+    current_user: user_models.User = Depends(get_current_user)
+):
+    promotion = db.query(user_models.AdminPromotionRequest).filter(
+        user_models.AdminPromotionRequest.id == promotion_id,
+        user_models.AdminPromotionRequest.user_id == current_user.id,
+        user_models.AdminPromotionRequest.status == "pending"
+    ).first()
+    
+    if not promotion:
+        raise HTTPException(status_code=404, detail="Pending promotion not found")
+        
+    if promotion.otp != request.otp:
+        raise HTTPException(status_code=400, detail="Invalid OTP")
+        
+    promotion.status = "completed"
+    current_user.role = "admin"
+    
+    # Also add the user to the admin_profile table
+    existing_admin = db.query(user_models.Admin).filter(user_models.Admin.email == current_user.email).first()
+    if not existing_admin:
+        new_admin_profile = user_models.Admin(
+            name=current_user.name,
+            email=current_user.email,
+            hashed_password=current_user.hashed_password,
+            role="admin"
+        )
+        db.add(new_admin_profile)
+        
+    db.commit()
+    
+    access_token_expires = timedelta(seconds=settings.JWT_EXPIRATION)
+    access_token = create_access_token(
+        subject=current_user.email, expires_delta=access_token_expires
+    )
+    return {"access_token": access_token, "token_type": "bearer"}
+
+class RoleSwitchRequest(schemas.BaseModel):
+    role: str
+
+@router.post("/me/role", response_model=schemas.Token)
+def switch_my_role(
+    request: RoleSwitchRequest,
+    db: Session = Depends(get_db),
+    current_user: user_models.User = Depends(get_current_user)
+):
+    if request.role not in ["user", "admin"]:
+        raise HTTPException(status_code=400, detail="Invalid role")
+        
+    if request.role == "admin":
+        is_admin = db.query(user_models.Admin).filter(user_models.Admin.email == current_user.email).first()
+        if not is_admin:
+            raise HTTPException(status_code=403, detail="Not authorized to become admin without OTP promotion")
+            
+    current_user.role = request.role
+    db.commit()
+    
+    from ..dependencies import create_access_token
+    from ...core.config import settings
+    from datetime import timedelta
+    access_token_expires = timedelta(seconds=settings.JWT_EXPIRATION)
+    access_token = create_access_token(
+        subject=current_user.email, expires_delta=access_token_expires
+    )
+    return {"access_token": access_token, "token_type": "bearer"}

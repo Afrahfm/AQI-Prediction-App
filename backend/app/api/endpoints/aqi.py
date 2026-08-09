@@ -8,6 +8,11 @@ import datetime
 router = APIRouter()
 aqi_service = AQIService()
 
+@router.get("/public/current")
+async def get_public_current_aqi(lat: float, lng: float):
+    data = await aqi_service.get_complete_aqi_data(lat, lng)
+    return data
+
 @router.get("/current")
 async def get_current_aqi(
     lat: float, 

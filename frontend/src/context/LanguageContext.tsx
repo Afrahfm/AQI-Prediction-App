@@ -31,7 +31,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
   const [errorMsg, setErrorMsg] = useState('');
   
   const [cache, setCache] = useState<Record<string, string>>(() => {
-    const saved = localStorage.getItem('translation_cache_v4');
+    const saved = localStorage.getItem('translation_cache_v5');
     if (saved) {
       try { 
         const parsed = JSON.parse(saved);
@@ -43,6 +43,8 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
           
           if (typeof value === 'string' && value.match(/^\[.*?\]\s/)) {
             // skip poisoned cache with placeholders
+          } else if (typeof value === 'string' && value.includes('???')) {
+            // skip poisoned cache with bad encoding
           } else if (langCode !== 'en-IN' && value === originalText) {
             // skip English fallbacks cached incorrectly
           } else {
@@ -105,7 +107,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
       if (language === 'en-IN' || translated !== text) {
         setCache(prev => {
           const newCache = { ...prev, [cacheKey]: translated };
-          localStorage.setItem('translation_cache_v4', JSON.stringify(newCache));
+          localStorage.setItem('translation_cache_v5', JSON.stringify(newCache));
           return newCache;
         });
       }
